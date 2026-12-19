@@ -23,6 +23,7 @@ struct NewFeaturesModalView: View {
         let features: [Feature]
     }
 
+    /// v2.3.2 — 옛 키보드가 메모리에 남아 생기던 겹받침 순서 오타(이슈 #63)와 진동 중복(#64).
     /// v2.3.1 — 리뷰 요청 5개(엔터 키 좁게·괄호 후 글자 자판·가운데 배치·텍스트 대치·미리보기 글자). 모두 기본 꺼짐이라
     /// 켜는 경로를 적고, 미리보기를 켜 둔 사람은 모양이 바뀌므로 그 점을 적는다.
     /// v2.3.0 — 단어 추천(메일 제보, 기본 OFF) + iOS 26+ 단축어 후보 흐림 수정. 켜는 경로와, 켜면 키보드가 높아지고
@@ -41,6 +42,20 @@ struct NewFeaturesModalView: View {
     /// 프리셋(메일 제보 2건). v2.2.2 — 백스페이스 삭제 단위(앱스토어 리뷰). v2.2.1 — 복합모음 경로
     /// 옵션(이슈 #29). 이전 릴리스 항목들은 뒤에 남겨 둔다.
     private let groups: [FeatureGroup] = [
+        FeatureGroup(title: "오래 써도 정확하게", features: [
+            Feature(
+                icon: "hands.and.sparkles",
+                tint: .blue,
+                title: "빠르게 친 겹받침이 제대로",
+                detail: "'없' · '앓' · '삶'처럼 겹받침을 양손으로 빠르게 치면 '엇ㅂ'처럼 순서가 뒤바뀌던 오타를 고쳤습니다."
+            ),
+            Feature(
+                icon: "iphone.radiowaves.left.and.right",
+                tint: .orange,
+                title: "진동은 한 번만",
+                detail: "기기를 오래 켜 두면 키 하나에 진동이 두세 번 울리던 문제를 고쳤습니다. 키보드를 열 때마다 메모리가 조금씩 쌓이던 문제도 함께 없앴습니다."
+            ),
+        ]),
         FeatureGroup(title: "새 설정 다섯 가지", features: [
             Feature(
                 icon: "return",

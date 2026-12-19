@@ -337,6 +337,9 @@ class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedback {
     }
 
     deinit {
+        // UIKit 은 UIInputViewController 가 해제된 뒤에도 그 `view` 를 놓지 않는다(빈 컨트롤러도 같다, iOS 27.2 실측).
+        // 떼지 않으면 키보드를 새로 만들 때마다 SwiftUI 트리·뷰모델이 통째로(~3MB) 프로세스에 쌓인다 (이슈 #28·#63·#64).
+        keyboardView?.view.removeFromSuperview()
         if let hostForegroundObserver {
             NotificationCenter.default.removeObserver(hostForegroundObserver)
         }
@@ -445,11 +448,14 @@ class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedback {
     }
 
     private func setupKeyboardView() {
+        let earlyTouch = EarlyTouchRecognizer()
         let rootView = KeyboardView(
             viewModel: viewModel,
             gestureState: viewModel.gestureState,
             popupState: viewModel.popupState
-        ).ignoresSafeArea(.all)
+        )
+        .environment(\.earlyTouchRegistry, earlyTouch.registry)
+        .ignoresSafeArea(.all)
         let hostingController = UIHostingController(rootView: rootView)
         hostingController.view.backgroundColor = .clear
         hostingController.view.translatesAutoresizingMaskIntoConstraints = false
@@ -457,7 +463,7 @@ class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedback {
         addChild(hostingController)
         view.addSubview(hostingController.view)
         // 하단 절반 키의 누름 시작을 SwiftUI 인식 대기 없이 받는다 (`EarlyTouch.swift`).
-        hostingController.view.addGestureRecognizer(EarlyTouchRecognizer())
+        hostingController.view.addGestureRecognizer(earlyTouch)
         EarlyTouchDiagnostics.startRecording()
         hostingController.didMove(toParent: self)
 

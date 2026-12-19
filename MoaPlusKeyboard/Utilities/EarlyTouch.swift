@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import os
 
 // MARK: - 하단 절반 키 반응 지연 우회 (iOS 27 메일 제보)
 //
@@ -70,15 +71,26 @@ final class EarlyTouchTarget: NSObject {
     }
 }
 
-/// 화면에 떠 있는 키들의 조기 터치 수신처 목록. 키 뷰의 등장/퇴장으로 관리한다.
-enum EarlyTouchRegistry {
-    private static let targets = NSHashTable<EarlyTouchTarget>.weakObjects()
+/// 키보드 **하나**의 조기 터치 수신처 목록. 키 뷰의 등장/퇴장으로 관리한다.
+///
+/// ⚠️ 프로세스 전역으로 되돌리지 말 것 (이슈 #63·#64). 익스텐션 프로세스에는 화면에서 사라진 옛
+/// 키보드가 살아 있을 수 있고, 그 키들은 지금 키와 창 좌표가 같다. 목록을 같이 쓰면 조기 시작이 옛 키로
+/// 가서 옛 키보드가 한 번, 뒤늦은 SwiftUI 가 지금 키보드에서 또 한 번 진동하고, 누른 순서도 뒤바뀐다
+/// (없 → 엇ㅂ). 가드: `EarlyTouchIsolationTests`.
+final class EarlyTouchRegistry {
+    /// 프로세스에 살아 있는 키보드 수 — 개발자 리포트용 (이슈 #28: 옛 키보드가 쌓이는지).
+    private(set) static var liveCount = 0
 
-    static func add(_ target: EarlyTouchTarget) { targets.add(target) }
-    static func remove(_ target: EarlyTouchTarget) { targets.remove(target) }
+    private let targets = NSHashTable<EarlyTouchTarget>.weakObjects()
+
+    init() { Self.liveCount += 1 }
+    deinit { Self.liveCount -= 1 }
+
+    func add(_ target: EarlyTouchTarget) { targets.add(target) }
+    func remove(_ target: EarlyTouchTarget) { targets.remove(target) }
 
     /// 창 좌표 `point` 를 담는 키. 겹치면(팝업 등) 가장 작은 프레임이 이긴다.
-    static func target(atWindowPoint point: CGPoint) -> EarlyTouchTarget? {
+    func target(atWindowPoint point: CGPoint) -> EarlyTouchTarget? {
         lookup(atWindowPoint: point).target
     }
 
@@ -93,7 +105,7 @@ enum EarlyTouchRegistry {
         let nearestOffset: CGVector?
     }
 
-    static func lookup(atWindowPoint point: CGPoint) -> Lookup {
+    func lookup(atWindowPoint point: CGPoint) -> Lookup {
         let all = targets.allObjects
         let laidOut = all.filter { !$0.windowFrame.isNull }
         let containing = laidOut.filter { $0.windowFrame.contains(point) }
@@ -102,8 +114,8 @@ enum EarlyTouchRegistry {
         // 타입을 단계마다 드러낸다 — 한 식으로 묶으면 CI 컴파일러(Xcode 26.3)가 타입 추론 시간 초과.
         var nearest: CGVector? = .zero
         if best == nil {
-            let offsets: [CGVector] = laidOut.map { offset(from: $0.windowFrame, to: point) }
-            nearest = offsets.min { lengthSquared($0) < lengthSquared($1) }
+            let offsets: [CGVector] = laidOut.map { Self.offset(from: $0.windowFrame, to: point) }
+            nearest = offsets.min { Self.lengthSquared($0) < Self.lengthSquared($1) }
         }
         return Lookup(target: best, containing: containing.count, registered: all.count, nearestOffset: nearest)
     }
@@ -306,6 +318,7 @@ enum EarlyTouchDiagnostics {
         parts.append("SwiftUI 먼저 \(c.swiftUIFirst) (아래쪽 \(c.swiftUIFirstLower): 터치 못 받음 \(c.lowerNotSeen), 키 못 찾음 \(c.lowerMissed), 다른 키 \(c.lowerOtherKey), 같은 키 \(c.lowerSameKey))")
         parts.append("아래쪽 롱키 팝업 최대 \(popupMax) 마지막 \(popupLast)")
         parts.append("이미 눌림 \(c.alreadyPressed)")
+        parts.append("살아 있는 키보드 \(EarlyTouchRegistry.liveCount)개 · 남은 메모리 \(os_proc_available_memory() / 1_048_576)MB")
         if let l = c.lastLower {
             parts.append(String(format: "마지막 SwiftUI 먼저 %@ 터치부터 %@ y %.0f/%.0fpt",
                                 formatter.string(from: l.at), l.ms.map(ms) ?? "?", l.y, l.height))
@@ -347,6 +360,7 @@ enum EarlyTouchDiagnostics {
 
 /// 호스팅 뷰에 붙이는 조기 터치 인식기. 인식(.began)하지 않고 터치만 관찰한다.
 final class EarlyTouchRecognizer: UIGestureRecognizer, UIGestureRecognizerDelegate {
+    let registry = EarlyTouchRegistry()
     private var tracked: [ObjectIdentifier: (target: EarlyTouchTarget, start: CGPoint)] = [:]
 
     init() {
@@ -364,10 +378,11 @@ final class EarlyTouchRecognizer: UIGestureRecognizer, UIGestureRecognizerDelega
                            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        for touch in touches {
+        // Set 은 순서가 없다 — 두 엄지가 한 이벤트에 같이 오면 먼저 닿은 키부터 시작한다.
+        for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
             TouchLatencyProbe.touchBegan(touch, in: view)
             let point = touch.location(in: nil)
-            let lookup = EarlyTouchRegistry.lookup(atWindowPoint: point)
+            let lookup = registry.lookup(atWindowPoint: point)
             if let view {
                 EarlyTouchDiagnostics.touchBegan(at: touch.location(in: view), height: view.bounds.height,
                                                  timestamp: touch.timestamp, lookup: lookup)
@@ -414,11 +429,24 @@ final class EarlyTouchRecognizer: UIGestureRecognizer, UIGestureRecognizerDelega
 
 // MARK: - SwiftUI 연결
 
+private struct EarlyTouchRegistryKey: EnvironmentKey {
+    static let defaultValue: EarlyTouchRegistry? = nil
+}
+
+extension EnvironmentValues {
+    /// 이 키보드의 인식기가 보는 목록. 인식기가 없는 곳(메인 앱 미리보기)은 nil — 등록하지 않는다.
+    var earlyTouchRegistry: EarlyTouchRegistry? {
+        get { self[EarlyTouchRegistryKey.self] }
+        set { self[EarlyTouchRegistryKey.self] = newValue }
+    }
+}
+
 private struct EarlyPressModifier: ViewModifier {
     let onPress: (CGPoint) -> Void
     let onMove: (CGSize) -> Void
     let isStillPressed: () -> Bool
     let onUnhandledRelease: () -> Void
+    @Environment(\.earlyTouchRegistry) private var registry
     @State private var target = EarlyTouchTarget()
 
     func body(content: Content) -> some View {
@@ -431,8 +459,8 @@ private struct EarlyPressModifier: ViewModifier {
         content
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { target.windowFrame = $0 }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("keyboardPreview")) } action: { target.previewFrame = $0 }
-            .onAppear { EarlyTouchRegistry.add(target) }
-            .onDisappear { EarlyTouchRegistry.remove(target) }
+            .onAppear { registry?.add(target) }
+            .onDisappear { registry?.remove(target) }
     }
 }
 
