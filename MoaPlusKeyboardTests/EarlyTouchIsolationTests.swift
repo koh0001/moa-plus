@@ -44,6 +44,7 @@ final class EarlyTouchIsolationTests: XCTestCase {
         }
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         XCTAssertNil(hostingView)
-        XCTAssertEqual(EarlyTouchRegistry.liveCount, before)
+        // 앞 테스트의 키보드가 이 사이에 해제될 수 있어 '늘지 않았다' 만 본다.
+        XCTAssertLessThanOrEqual(EarlyTouchRegistry.liveCount, before)
     }
 }
