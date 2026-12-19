@@ -9,6 +9,8 @@ import CoreGraphics
 /// 않은 이번 누름" 에만, 한 번만 — 을 가드한다.
 final class EarlyTouchTests: XCTestCase {
 
+    private let registry = EarlyTouchRegistry()
+
     /// 지연 실행을 모아 두었다가 테스트가 원할 때 돌린다.
     private final class ManualScheduler {
         var pending: [() -> Void] = []
@@ -76,50 +78,44 @@ final class EarlyTouchTests: XCTestCase {
         key.windowFrame = CGRect(x: 0, y: 0, width: 40, height: 50)
         let big = EarlyTouchTarget()
         big.windowFrame = CGRect(x: 0, y: 0, width: 400, height: 300)
-        EarlyTouchRegistry.add(key)
-        EarlyTouchRegistry.add(big)
-        defer { EarlyTouchRegistry.remove(key); EarlyTouchRegistry.remove(big) }
+        registry.add(key)
+        registry.add(big)
 
-        XCTAssertTrue(EarlyTouchRegistry.target(atWindowPoint: CGPoint(x: 10, y: 10)) === key)
-        XCTAssertTrue(EarlyTouchRegistry.target(atWindowPoint: CGPoint(x: 200, y: 200)) === big)
-        EarlyTouchRegistry.remove(key)
-        XCTAssertTrue(EarlyTouchRegistry.target(atWindowPoint: CGPoint(x: 10, y: 10)) === big)
+        XCTAssertTrue(registry.target(atWindowPoint: CGPoint(x: 10, y: 10)) === key)
+        XCTAssertTrue(registry.target(atWindowPoint: CGPoint(x: 200, y: 200)) === big)
+        registry.remove(key)
+        XCTAssertTrue(registry.target(atWindowPoint: CGPoint(x: 10, y: 10)) === big)
     }
 
     func test_registry_ignoresUnlaidOutTargets() {
         let t = EarlyTouchTarget()   // windowFrame == .null
-        EarlyTouchRegistry.add(t)
-        defer { EarlyTouchRegistry.remove(t) }
-        XCTAssertNil(EarlyTouchRegistry.target(atWindowPoint: .zero))
+        registry.add(t)
+        XCTAssertNil(registry.target(atWindowPoint: .zero))
     }
 
     // MARK: - 진단 (이슈 #35: 아래쪽 롱키가 가끔 1초 늦음)
-    //
-    // 레지스트리는 프로세스 전역이라 테스트 호스트 앱의 키가 섞일 수 있다 — 먼 좌표를 쓴다.
 
     func test_lookup_countsOverlap_andMatchesTargetLookup() {
         let a = EarlyTouchTarget(), b = EarlyTouchTarget()
         a.windowFrame = CGRect(x: 10_000, y: 10_000, width: 40, height: 50)
         b.windowFrame = a.windowFrame
-        EarlyTouchRegistry.add(a)
-        EarlyTouchRegistry.add(b)
-        defer { EarlyTouchRegistry.remove(a); EarlyTouchRegistry.remove(b) }
+        registry.add(a)
+        registry.add(b)
 
         let point = CGPoint(x: 10_010, y: 10_010)
-        let hit = EarlyTouchRegistry.lookup(atWindowPoint: point)
+        let hit = registry.lookup(atWindowPoint: point)
         XCTAssertNotNil(hit.target)
         XCTAssertEqual(hit.containing, 2, "같은 자리에 키 둘 = 낡은 키 잔존 신호")
-        XCTAssertTrue(EarlyTouchRegistry.target(atWindowPoint: point) === hit.target,
+        XCTAssertTrue(registry.target(atWindowPoint: point) === hit.target,
                       "조기 시작이 고르는 키와 진단이 보는 키가 같다")
     }
 
     func test_lookup_miss_reportsNearestOffset() {
         let key = EarlyTouchTarget()
         key.windowFrame = CGRect(x: 10_000, y: 10_000, width: 40, height: 50)
-        EarlyTouchRegistry.add(key)
-        defer { EarlyTouchRegistry.remove(key) }
+        registry.add(key)
 
-        let miss = EarlyTouchRegistry.lookup(atWindowPoint: CGPoint(x: 10_020, y: 10_080))
+        let miss = registry.lookup(atWindowPoint: CGPoint(x: 10_020, y: 10_080))
         XCTAssertNil(miss.target)
         XCTAssertGreaterThanOrEqual(miss.registered, 1)
         XCTAssertEqual(miss.nearestOffset?.dx ?? -1, 0, accuracy: 0.01)

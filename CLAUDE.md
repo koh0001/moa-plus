@@ -284,6 +284,13 @@ CI: `.github/workflows/ci.yml`이 main 브랜치 push/PR/수동 트리거 시 Gi
   2행(ㅁ~ㅎ)은 지연 경계(높이 100% 실측 y≈130/260)를 가로지른다(100%: 108~156pt, 91%: 96~139pt).
   제보(10/08): 3행도 늦고, 같은 2행에서 가장자리 ㅁ·ㅎ 는 늦고 가운데 ㄴㅇㄹ 은 가끔 빠름 — 시스템 지연
   구역이 가로선이 아니라 가장자리 쪽이 넓은 모양으로 보인다
+- **UIKit 은 해제된 `UIInputViewController` 의 `view` 를 놓지 않는다** (이슈 #63·#64, 시뮬레이터 iOS 27.2 실측 — 빈 컨트롤러도 같음).
+  키보드를 새로 만들 때마다 호스팅 뷰·뷰모델이 통째로(~3MB) 익스텐션 프로세스에 쌓였다(30회 재생성 50→125MB, 지금은 41MB 유지).
+  그래서 `KeyboardViewController.deinit` 이 호스팅 뷰를 떼고, `EarlyTouchRegistry` 는 프로세스 전역이 아니라 **인식기마다 하나**다
+  (환경 값 `earlyTouchRegistry` 로 키에 전달, 인식기 없는 앱 미리보기는 nil). 전역으로 되돌리면 조기 시작이 옛 키보드의 같은 자리
+  키로 가서 진동이 두세 번 울리고, 지금 키는 늦은 SwiftUI 순서로 시작해 "없 → 엇ㅂ" 이 된다. 판독: 개발자 리포트 `조기 터치` 줄의
+  `겹침`(0 이어야 정상)·`살아 있는 키보드 N개`·`남은 메모리`. 이슈 #28(기본 키보드로 바뀜)은 이 누수의 메모리 초과가 **유력하지만
+  미확인** (`EarlyTouchIsolationTests`)
 - Timer는 `[weak self]` + `RunLoop.main.add(forMode: .common)` 필수 (UI scroll lockup 방지)
 - Combine sink (GestureTestModel 등)는 `[weak self]` 필수
 - iOS 키보드 익스텐션 marked text 미지원 → `updateComposingText`가 delete+insert로 시뮬레이션. 커서 이동 전 `commitCurrent()` 필수
