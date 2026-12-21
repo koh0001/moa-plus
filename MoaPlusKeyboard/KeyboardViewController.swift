@@ -112,6 +112,12 @@ class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedback {
         // appearance.
         KeyboardSettings.shared.loadAll()
         applyAppearanceMode()
+        // 커스텀 클릭음은 세션 활성화(동기)·시스템 사운드 등록을 첫 키 입력 전에 끝내 둔다. 소리는 내지 않는다.
+        let sound = KeyboardSettings.shared
+        if sound.clickSoundEnabled, sound.customClickSoundEnabled, hasFullAccess {
+            ClickSoundPlayer.shared.prepare(sound.customClickSound, volume: sound.clickSoundVolume,
+                                            headphonesUseMediaVolume: sound.customClickSoundHeadphonesUseMediaVolume)
+        }
         // `viewDidLoad` 시점에는 아직 레이아웃 전이라 `safeAreaInsets.bottom` 이 0 이고,
         // 첫 제약 상수가 여백만큼 짧게 잡힌다. `viewSafeAreaInsetsDidChange` 가
         // 곧바로 키우므로 결과는 같지만 한 번의 정착 과정을 거친다 — 위 999 우선순위
@@ -575,10 +581,15 @@ extension KeyboardViewController: KeyboardViewModelDelegate {
         HapticManager.shared.playLongPress()
     }
 
+    /// 커스텀음은 전체 접근이 켜져 있을 때만 — 꺼져 있으면 App Group 이 막혀 이 설정이 애초에
+    /// 키보드에 오지 않고, 세션을 켤 근거도 없다. 그 밖에는 기본음(1104).
     private func playClickSoundIfEnabled() {
-        if KeyboardSettings.shared.clickSoundEnabled {
-            AudioServicesPlaySystemSound(KeyboardMetrics.clickSoundID)
-        }
+        let settings = KeyboardSettings.shared
+        guard settings.clickSoundEnabled else { return }
+        ClickSoundPlayer.playKeyClick(
+            custom: settings.customClickSoundEnabled && hasFullAccess ? settings.customClickSound : nil,
+            volume: settings.clickSoundVolume,
+            headphonesUseMediaVolume: settings.customClickSoundHeadphonesUseMediaVolume)
     }
 
     func moveCursor(by offset: Int) {

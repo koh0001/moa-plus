@@ -26,7 +26,7 @@ moa-plus/
 │   │   ├── InputBehaviorSettingsView.swift   # 괄호 자동닫기/마침표/커서 드래그/모드 기억
 │   │   ├── AbbreviationSettingsView.swift    # 단축어 CRUD
 │   │   ├── AppearanceSettingsView.swift      # 테마/커스텀 색상/배경 이미지/키 투명도
-│   │   ├── FeedbackSettingsView.swift        # 소리 · 진동 (햅틱/클릭 사운드)
+│   │   ├── FeedbackSettingsView.swift        # 소리 · 진동 (햅틱/클릭 사운드 기본음·커스텀음 + 음량 + 미리듣기)
 │   │   ├── SpecialCharSettingsView.swift     # ⚠️ 도달 불가 고아 화면 + 문구 오류 (HANDOFF §5)
 │   │   └── AboutView.swift                   # 크레딧/라이선스/링크
 │   ├── Practice/
@@ -66,12 +66,14 @@ moa-plus/
 │       ├── KeyboardSettings.swift     # App Group 싱글톤 (isLoading 가드)
 │       ├── GestureSettings.swift
 │       ├── HapticManager.swift        # 설정을 매번 직접 읽음 (캐시 없음)
+│       ├── ClickSoundPlayer.swift     # 클릭음 기본음(1104)/커스텀음 5종(CustomClickSound, 스피커 AVAudioPlayer / 이어폰 시스템 사운드)
 │       └── BackgroundImageManager.swift
 │
 ├── MoaPlusKeyboardTests/             # 유닛 테스트 23파일 (Composer/Gesture/Layout/Snapshot/SettingsCache + ViewModel: Cursor·CaretMove·Shift·VowelDrag·Abbreviation·Period·LongPress 등)
 ├── MoaPlusUITests/                   # UI 테스트 (설정 검색 · 증상 라우터). v2.1.2에서 CI 편입
 ├── scripts/
-│   └── add_target_membership.rb       # xcodeproj 자동 멤버십 추가 (메인 앱 ↔ 익스텐션)
+│   ├── add_target_membership.rb       # xcodeproj 자동 멤버십 추가 (메인 앱 ↔ 익스텐션)
+│   └── make_click_sounds.py           # 커스텀 클릭음 5종 합성 → MoaPlusKeyboard/Resources/click_*.caf
 └── docs/                             # 개발 문서
 ```
 
@@ -256,7 +258,32 @@ CI: `.github/workflows/ci.yml`이 main 브랜치 push/PR/수동 트리거 시 Gi
   중립값(회전 0°). 열별 `ColumnGestureOverride.isEnabled = false` 는 "기본 보정으로 복귀" 라 끄는 수단이
   아니다. 분석기는 열 보정을 `GestureSettings` 조회 함수로만 읽으므로 새 조회를 추가할 때도
   `columnOverride(forColumn:)` 를 거칠 것 (`ColumnCorrectionToggleTests`)
-- 클릭 사운드는 `AudioServicesPlaySystemSound(1104)` 사용 (`playInputClick`은 익스텐션에서 불안정)
+- **클릭 사운드 = 기본음 / 커스텀음 (사용자 제안 "소리가 너무 작음")**: 기본음(기본값) = `AudioServicesPlaySystemSound(1104)`
+  — 음량 인자가 없어 조절 불가(`playInputClick`은 익스텐션에서 불안정). 커스텀음 = `ClickSoundPlayer`(`AVAudioPlayer` 3개 돌려 쓰기)
+  + 소리 5종 `CustomClickSound`(청축·적축·무접점·노트북·타자기, 번들 `Resources/click_<raw>.caf`) + `clickSoundVolume`(0.1~1.0).
+  재생 길목은 `ClickSoundPlayer.playKeyClick(custom:volume:)` 하나(`custom` nil = 기본음) —
+  키보드(`playClickSoundIfEnabled`)와 설정 화면 미리듣기가 같이 쓰고, 커스텀이 실패하면(파일·세션) 1104 로 대신한다.
+  키보드는 **전체 접근이 켜졌을 때만** 커스텀음(꺼지면 어차피 App Group 이 막혀 설정이 안 온다).
+  세션 카테고리는 반드시 `.ambient` — 기본 `.soloAmbient`·`.playback` 은 키마다 호스트 앱 음악을 끊는다.
+  세션 활성화(동기)는 `viewWillAppear` 의 `prepare()` 에서 미리, 소리는 내지 않는다(옛 무조건 예열을 걷어낸 이유).
+  준비가 실패하면(통화 중 등) 다음 `prepare()` 까지 키마다 다시 시도하지 않는다 — 실패 동안은 기본음.
+  **실기기 확인(iPhone 16 Pro, 2026-12-21)**: `AVAudioPlayer` + `.ambient` 는 미디어 음량을 따르고 음악과 섞이며 무음 모드에서
+  스피커로는 안 나지만 **이어폰으로는 난다**(음악과 같음). 시스템 사운드(`AudioServicesCreateSystemSoundID`)로 낸 커스텀음은 이어폰까지
+  무음 모드를 지켰지만 벨소리·미디어 음량 어느 쪽도 안 따르고 스피커에서 작았다. 그래서 **출력 경로로 나눈다** — 내장 스피커면 플레이어,
+  그 밖(이어폰·블루투스·출력 없음)이면 시스템 사운드(`ClickSoundPlayer.prefersSystemSound`, 경로는 `routeChangeNotification` 때만 다시 읽음).
+  시스템 사운드엔 음량 인자가 없어 음량은 샘플에 곱한 임시 파일(`tmp/click_<raw>_<퍼센트>.caf`, 100% 는 번들 파일)로 만든다.
+  실기기 재확인(같은 날): 스피커 = 미디어 음량, 이어폰 + 무음 = 안 남, 경로 전환 즉시 — 됨. 이어폰 시스템 사운드는 **너무 작다**(파일은 이미
+  1104 보다 신호가 ~10dB 큼 — iOS 가 정하는 크기). 무음 스위치를 읽는 공개 API 가 없어 "무음 지킴"과 "크게"는 같이 못 한다 → 설정
+  `customClickSoundHeadphonesUseMediaVolume`(기본 OFF)을 켜면 이어폰도 플레이어(크고 미디어 음량, 무음에도 이어폰으로 남) — 사용자 결정.
+  또 "미디어 음량 따라 너무 크게 오르내림" → 플레이어 음량에 `ClickSoundPlayer.mediaVolumeGain`(미디어 50% 위에서 2:1 압축, 100% = -12dB,
+  `outputVolume` KVO)을 곱한다. 슬라이더는 직선 배율이면 위쪽 절반이 -6dB 뿐이라 "안 먹는 것 같다" 였다(진단 기록상 값은 정상 반영) —
+  `KeyboardMetrics.clickSoundAmplitude`(제곱, 50% = -12dB)를 플레이어·이어폰 파일 둘 다 거친다. 기울기는 "한 칸 ≈ 3dB" 가정이라 이 압축·이어폰 옵션은 실기기 확인 대기. 연타 첫 키 지연은 "약간, 불확실" — 오디오 출력을 계속 켜 두면 줄지만
+  배터리 때문에 하지 않기로 했다(사용자 결정 2026-12-21). 플레이어 음량은 1.0 위로 못 올려서 크기는 음원 파일이 정한다 — 음량
+  기본값이 100%(파일 그대로)인 이유.
+  소리는 **코드로 합성**한다(녹음 샘플 없음, 사용자 결정 2026-12-21) — `scripts/make_click_sounds.py` 가 5개 caf 를 다시 만든다
+  (시드 고정, 피크 -1 dBFS, tanh 포화로 앞 30ms RMS 를 -8 dBFS 로 맞춤 — 노트북만 짧아서 -8.8). raw value = 저장값 = 파일 이름이라 바꾸면 기존 선택이
+  기본으로 돌아간다. 길이 0.15초 미만·번들 포함은 `ClickSoundSettingsTests` 가드. 이름에 실제 제품명을 쓰지 말 것.
+  새 파일 둘은 pbxproj 멤버십 예외에 있다 — 플레이어는 앱·테스트(컨트롤러가 두 타깃에서도 컴파일), 음원은 앱(미리듣기)
 - **전체 접근 허용(Full Access)이 꺼지면 햅틱만이 아니라 App Group 자체가 막힌다.** Apple
   Extensibility Guide Table 8-1: open access OFF = "No shared container with containing app".
   즉 꺼진 사용자는 앱에서 바꾼 설정이 키보드에 **전혀** 전달되지 않는다 (리뷰 "테마 미적용",
@@ -576,6 +603,10 @@ KeyboardSettings (싱글톤, App Group UserDefaults, ObservableObject)
 ├── layoutCustomization: LayoutCustomization (프리셋/슬롯/펑크 구성 + vowelKeyBehavior)
 ├── rememberLastKeyboardMode: Bool + lastKeyboardLetterMode: String (한/영 모드 복원)
 ├── clickSoundEnabled: Bool                 (독립 저장)
+├── customClickSoundEnabled: Bool           (클릭 소리 종류, 기본 OFF = 기본음 1104. ON = 커스텀음, 전체 접근 필요)
+├── customClickSound: CustomClickSound      (커스텀음 5종, 기본 .clicky 청축 — raw value 로 저장)
+├── clickSoundVolume: Double                (커스텀음 음량 0.1~1.0, 기본 1.0 = 파일 그대로 — 기본음에는 적용 안 됨)
+├── customClickSoundHeadphonesUseMediaVolume: Bool (이어폰에서도 커스텀음을 미디어 음량 방식으로, 기본 OFF = 무음 모드 지킴·작음)
 ├── longPressDelay: Double                  (0.2~1.0초)
 ├── sideKeyWidthRatio: Double               (0.15~1.0, 기본 0.7 정사각)
 ├── keyboardHeightScale: Double             (0.85~1.35, 기본 1.0 — 기기 기본 높이에 곱함)

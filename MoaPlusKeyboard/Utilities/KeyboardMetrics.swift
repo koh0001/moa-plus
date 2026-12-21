@@ -204,7 +204,26 @@ enum KeyboardMetrics {
     ]
 
     // Audio
+    /// 기본음 — 시스템 사운드라 음량을 바꿀 수 없다. 커스텀음은 `ClickSoundPlayer`.
     static let clickSoundID: UInt32 = 1104
+
+    /// 커스텀음 음량(스피커 = `AVAudioPlayer.volume`, 이어폰 = 파일 샘플에 곱함 — 1.0 위로는 못 올린다). 0 은 토글이 맡으므로 하한을 둔다.
+    static let clickSoundVolumeRange: ClosedRange<Double> = 0.1...1.0
+    /// 줄이기만 할 수 있으므로 기본은 파일 그대로(실기기에서 "커스텀음도 작다").
+    static let defaultClickSoundVolume: Double = 1.0
+
+    /// NaN 은 `min`/`max` 를 통과하므로 먼저 거른다 (`clampedExtraBottomInset` 과 같은 이유).
+    static func clampedClickSoundVolume(_ value: Double) -> Double {
+        guard value.isFinite else { return defaultClickSoundVolume }
+        return min(max(value, clickSoundVolumeRange.lowerBound), clickSoundVolumeRange.upperBound)
+    }
+
+    /// 슬라이더 값 → 실제 진폭 배율. 직선이면 100→50% 가 -6dB 뿐이라 위쪽 절반이 거의 안 들린다(실기기 "슬라이더가 안 먹는 것 같다",
+    /// 진단 기록상 값은 그대로 들어가고 있었다). 제곱 = 50% -12dB, 10% -40dB.
+    static func clickSoundAmplitude(_ volume: Double) -> Float {
+        let v = Float(clampedClickSoundVolume(volume))
+        return v * v
+    }
 
     // Backspace timing
     static let wordDeleteRepeatInterval: TimeInterval = 0.12
