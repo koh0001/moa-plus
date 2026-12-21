@@ -40,6 +40,10 @@ final class KeyboardSettings: ObservableObject {
         static let consonantDiagonalDerivation = "consonantDiagonalDerivation"
         static let longPressDelay = "longPressDelay"
         static let clickSoundEnabled = "clickSoundEnabled"
+        static let customClickSoundEnabled = "customClickSoundEnabled"
+        static let clickSoundVolume = "clickSoundVolume"
+        static let customClickSound = "customClickSound"
+        static let customClickSoundHeadphonesUseMediaVolume = "customClickSoundHeadphonesUseMediaVolume"
         static let showDetailedHints = "showDetailedHints"
         static let autoBracketEnabled = "autoBracketEnabled"
         static let returnToLettersAfterBracket = "returnToLettersAfterBracket"
@@ -249,6 +253,29 @@ final class KeyboardSettings: ObservableObject {
     /// Click sound - stored independently (not inside ThemeSettings) for reliable decoding
     @Published var clickSoundEnabled: Bool = false {
         didSet { guard !isLoading else { return }; writePrimitive(clickSoundEnabled, forKey: Keys.clickSoundEnabled) }
+    }
+
+    /// 클릭 소리 종류. false = 기본음(시스템 사운드 1104, 음량 조절 없음), true = 커스텀음 + 음량.
+    /// 기본값을 바꾸지 말 것 — 업데이트만으로 기존 사용자의 클릭 소리가 바뀐다.
+    /// 커스텀음은 전체 접근이 켜진 키보드에서만 난다(`KeyboardViewController.playClickSoundIfEnabled`).
+    @Published var customClickSoundEnabled: Bool = false {
+        didSet { guard !isLoading else { return }; writePrimitive(customClickSoundEnabled, forKey: Keys.customClickSoundEnabled) }
+    }
+
+    /// 커스텀음 종류(청축·적축 …). 저장은 raw value — 모르는 값이면 기본 소리.
+    @Published var customClickSound: CustomClickSound = .defaultSound {
+        didSet { guard !isLoading else { return }; writePrimitive(customClickSound.rawValue, forKey: Keys.customClickSound) }
+    }
+
+    /// 커스텀음 음량. 범위는 `KeyboardMetrics.clickSoundVolumeRange`, 기본음에는 적용되지 않는다.
+    @Published var clickSoundVolume: Double = KeyboardMetrics.defaultClickSoundVolume {
+        didSet { guard !isLoading else { return }; writePrimitive(clickSoundVolume, forKey: Keys.clickSoundVolume) }
+    }
+
+    /// 이어폰·블루투스에서도 커스텀음을 미디어 음량 방식으로(기본 OFF). 켜면 크게 나지만 무음 모드에서도 이어폰으로 난다
+    /// — 끄면 시스템 사운드라 무음 모드를 지키지만 작다(`ClickSoundPlayer`).
+    @Published var customClickSoundHeadphonesUseMediaVolume: Bool = false {
+        didSet { guard !isLoading else { return }; writePrimitive(customClickSoundHeadphonesUseMediaVolume, forKey: Keys.customClickSoundHeadphonesUseMediaVolume) }
     }
 
     // MARK: - Layout Settings
@@ -606,6 +633,13 @@ final class KeyboardSettings: ObservableObject {
         assign(\.consonantDiagonalDerivationEnabled, defaults.object(forKey: Keys.consonantDiagonalDerivation) as? Bool ?? false)
         assign(\.longPressDelay, defaults.object(forKey: Keys.longPressDelay) as? Double ?? 0.5)
         assign(\.clickSoundEnabled, defaults.object(forKey: Keys.clickSoundEnabled) as? Bool ?? false)
+        assign(\.customClickSoundEnabled, defaults.bool(forKey: Keys.customClickSoundEnabled))
+        assign(\.customClickSound,
+               (defaults.object(forKey: Keys.customClickSound) as? String)
+                   .flatMap(CustomClickSound.init(rawValue:)) ?? .defaultSound)
+        assign(\.clickSoundVolume, KeyboardMetrics.clampedClickSoundVolume(
+            defaults.object(forKey: Keys.clickSoundVolume) as? Double ?? KeyboardMetrics.defaultClickSoundVolume))
+        assign(\.customClickSoundHeadphonesUseMediaVolume, defaults.bool(forKey: Keys.customClickSoundHeadphonesUseMediaVolume))
         assign(\.showDetailedHints, defaults.object(forKey: Keys.showDetailedHints) as? Bool ?? false)
         assign(\.autoBracketEnabled, defaults.object(forKey: Keys.autoBracketEnabled) as? Bool ?? true)
         assign(\.returnToLettersAfterBracket, defaults.bool(forKey: Keys.returnToLettersAfterBracket))
@@ -780,6 +814,10 @@ final class KeyboardSettings: ObservableObject {
         returnToLettersAfterBracket = false
         showDetailedHints = false
         clickSoundEnabled = false
+        customClickSoundEnabled = false
+        customClickSound = .defaultSound
+        clickSoundVolume = KeyboardMetrics.defaultClickSoundVolume
+        customClickSoundHeadphonesUseMediaVolume = false
         sideKeyWidthRatio = 0.7
         keyboardHeightScale = KeyboardMetrics.defaultKeyboardHeightScale
         keyboardAutoBottomInsetEnabled = true

@@ -7,9 +7,66 @@ struct FeedbackSettingsView: View {
         List {
             Section {
                 Toggle("키 클릭 사운드", isOn: $settings.clickSoundEnabled)
+
+                if settings.clickSoundEnabled {
+                    Picker("소리", selection: $settings.customClickSoundEnabled) {
+                        Text("기본음").tag(false)
+                        Text("커스텀음").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+
+                    if settings.customClickSoundEnabled {
+                        // 행을 누르면 고르고 바로 들려준다 — 이미 고른 소리를 다시 누르면 다시 듣기.
+                        ForEach(CustomClickSound.allCases, id: \.self) { sound in
+                            Button {
+                                settings.customClickSound = sound
+                                playPreview()
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(sound.displayName).foregroundColor(.primary)
+                                        Text(sound.detail).font(.caption).foregroundColor(.secondary)
+                                    }
+                                    Spacer()
+                                    if settings.customClickSound == sound {
+                                        Image(systemName: "checkmark").foregroundColor(.accentColor)
+                                    }
+                                }
+                            }
+                            .accessibilityAddTraits(settings.customClickSound == sound ? .isSelected : [])
+                        }
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text("음량")
+                                Spacer()
+                                Text("\(Int((settings.clickSoundVolume * 100).rounded()))%")
+                                    .foregroundColor(.secondary)
+                                    .monospacedDigit()
+                            }
+                            Slider(value: $settings.clickSoundVolume,
+                                   in: KeyboardMetrics.clickSoundVolumeRange,
+                                   step: 0.05)
+                            .accessibilityLabel("커스텀음 음량")
+                        }
+
+                        Toggle("이어폰에서도 미디어 음량 따르기", isOn: $settings.customClickSoundHeadphonesUseMediaVolume)
+                    }
+                }
             } header: {
                 Text("사운드")
+            } footer: {
+                if settings.clickSoundEnabled {
+                    Text(settings.customClickSoundEnabled
+                         ? "커스텀음은 소리를 고르고 음량을 조절할 수 있습니다. 스피커로 들을 때 크기는 미디어 음량을 따릅니다. 이어폰으로 들을 때는 무음 모드를 지키는 대신 소리가 작습니다. '이어폰에서도 미디어 음량 따르기'를 켜면 크게 나지만, 무음 모드에서도 이어폰으로는 소리가 납니다. '전체 접근 허용'이 꺼져 있으면 이 앱의 소리 설정이 키보드에 전달되지 않습니다."
+                         : "기본음은 iOS 시스템 클릭 소리라 음량을 따로 조절할 수 없습니다. 다른 소리나 음량을 원하면 커스텀음을 고르세요.")
+                }
             }
+            // 소리 종류·음량을 바꾸면 바로 들려준다.
+            // 음량은 onEditingChanged 가 아니라 값 변화로 — VoiceOver 조절은 편집 시작/끝을 알리지 않는다.
+            .onChange(of: settings.customClickSoundEnabled) { playPreview() }
+            .onChange(of: settings.clickSoundVolume) { playPreview() }
+            .onChange(of: settings.customClickSoundHeadphonesUseMediaVolume) { playPreview() }
 
             Section {
                 Toggle("햅틱 반응", isOn: $settings.themeSettings.hapticEnabled)
@@ -66,5 +123,14 @@ struct FeedbackSettingsView: View {
         // 제목이 "반응"이면 "반응속도가 느리다"는 사용자를 사운드·햅틱 화면으로
         // 끌어들여 빈손으로 돌려보낸다. 설정 루트의 행 레이블과 맞춘다.
         .navigationTitle("소리 · 진동")
+    }
+
+    /// 키보드와 같은 경로로 한 번 들려준다. 앱은 전체 접근과 무관하므로 고른 종류 그대로 낸다.
+    private func playPreview() {
+        // 앱에는 키보드의 viewWillAppear 같은 재준비 시점이 없다 — 한 번 실패해도 다음 미리듣기에서 다시 시도한다.
+        let custom = settings.customClickSoundEnabled ? settings.customClickSound : nil
+        let headphones = settings.customClickSoundHeadphonesUseMediaVolume
+        if let custom { ClickSoundPlayer.shared.prepare(custom, volume: settings.clickSoundVolume, headphonesUseMediaVolume: headphones) }
+        ClickSoundPlayer.playKeyClick(custom: custom, volume: settings.clickSoundVolume, headphonesUseMediaVolume: headphones)
     }
 }
