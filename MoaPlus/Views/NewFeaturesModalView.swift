@@ -23,6 +23,7 @@ struct NewFeaturesModalView: View {
         let features: [Feature]
     }
 
+    /// v2.4.0 — 커스텀 클릭음 5종 + 음량(기본 꺼짐 = 기본음). 켜는 경로와 전체 접근이 필요하다는 점을 적는다.
     /// v2.3.2 — 옛 키보드가 메모리에 남아 생기던 겹받침 순서 오타(이슈 #63)와 진동 중복(#64).
     /// v2.3.1 — 리뷰 요청 5개(엔터 키 좁게·괄호 후 글자 자판·가운데 배치·텍스트 대치·미리보기 글자). 모두 기본 꺼짐이라
     /// 켜는 경로를 적고, 미리보기를 켜 둔 사람은 모양이 바뀌므로 그 점을 적는다.
@@ -42,6 +43,14 @@ struct NewFeaturesModalView: View {
     /// 프리셋(메일 제보 2건). v2.2.2 — 백스페이스 삭제 단위(앱스토어 리뷰). v2.2.1 — 복합모음 경로
     /// 옵션(이슈 #29). 이전 릴리스 항목들은 뒤에 남겨 둔다.
     private let groups: [FeatureGroup] = [
+        FeatureGroup(title: "키 소리 고르기", features: [
+            Feature(
+                icon: "speaker.wave.2",
+                tint: .purple,
+                title: "커스텀 클릭음과 음량",
+                detail: "설정 › 소리 · 진동에서 커스텀음을 고르면 청축 · 적축 · 무접점 · 노트북 · 타자기 소리와 음량을 정할 수 있습니다. 스피커로는 미디어 음량을 따르고 무음 모드에서는 나지 않습니다. 커스텀음은 '전체 접근 허용'이 필요합니다."
+            ),
+        ]),
         FeatureGroup(title: "오래 써도 정확하게", features: [
             Feature(
                 icon: "hands.and.sparkles",
