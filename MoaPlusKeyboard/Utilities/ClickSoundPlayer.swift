@@ -149,6 +149,8 @@ final class ClickSoundPlayer {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.ambient)
             try session.setActive(true)
+            // 켜기 전 값은 믿을 수 없고 KVO 는 바뀔 때만 온다 — 켠 직후 다시 읽는다.
+            outputVolume = session.outputVolume
             if loadedSound != sound || players.isEmpty {
                 guard let url = Bundle.main.url(forResource: sound.fileName, withExtension: "caf") else {
                     throw CocoaError(.fileNoSuchFile)
