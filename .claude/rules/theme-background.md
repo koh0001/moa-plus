@@ -1,0 +1,46 @@
+---
+paths:
+  - "MoaPlusKeyboard/Models/ThemeSettings.swift"
+  - "MoaPlusKeyboard/Utilities/BackgroundImageManager.swift"
+  - "MoaPlusKeyboard/Views/KeyboardView.swift"
+  - "MoaPlusKeyboard/Views/ConsonantKeyView.swift"
+  - "MoaPlusKeyboard/KeyboardViewController.swift"
+  - "MoaPlus/Settings/AppearanceSettingsView.swift"
+  - "MoaPlusKeyboardTests/ThemeDarkMode*"
+  - "MoaPlusKeyboardTests/BackgroundImage*"
+  - "MoaPlusKeyboardTests/KeyboardSettingsCache*"
+---
+
+# 테마 · 키 눌림 표시 · 배경 사진
+
+- **라이트/다크 (이슈 #30)**: 밝은 버튼 프리셋(기본 그레이·블루 포인트·베이지)은 `presetDark*` 짝을 가진
+  **동적 색**(`UIColor { traits in }`)이라 trait 만 바뀌면 스스로 바뀐다 — 색 캐시 재계산 불필요.
+  동적 색은 프리셋별 `static` 팔레트로 **한 번만** 만든다(매번 새로 만들면 `Color` 비교가 달라져
+  `KeyboardSettingsCacheTests` 가 깨진다). 어두운 프리셋·커스텀은 모드 무관. 설정의 테마 모드는
+  `KeyboardViewController.applyAppearanceMode()` 가 **컨트롤러**의 `overrideUserInterfaceStyle` 에
+  건다(자식 호스팅 VC 는 trait 를 부모 VC 에서 받으므로 뷰에 걸면 안 닿을 수 있음). v2.2.4 까지 이 설정은
+  저장만 되고 키보드에 적용되지 않았다 (`ThemeDarkModeTests`)
+- **키 눌림 표시 (리뷰 2026-09-28)**: 눌린 키는 투명도가 아니라 **반대쪽 키 색**(일반 키 → 기능키 색,
+  기능키 → 일반 키 색)으로 바뀐다. 투명도만 낮추면 뒤 배경 `systemGray6` 이 키 색과 거의 같아 티가 안 난다.
+  짧은 탭은 `KeyView.pressLinger` 로 뗀 뒤 0.08초 더 남긴다 — 연타 간격(~100ms)보다 길게 늘리지 말 것
+- **배경 사진 맞춤 · 크기 (이슈 #39 / 앱스토어 리뷰 "배경 사진 크기 작게 안 됩니다")**: 크기·위치는
+  `BackgroundImageLayout.displayRect` 하나가 정한다 — 기준(꽉 채우기 = 덮는 최소 배율, 전체 보이기 = 들어가는
+  최대 배율) × `backgroundImageScale`(0.5~1.0 으로 잘라 씀), 종횡비 유지, 가운데, 영역 밖은 잘림.
+  렌더는 `KeyboardBackgroundImageView`(KeyboardView.swift) 하나 — 익스텐션과 모든 앱 미리보기
+  (`KeyboardPreviewView` → `KeyboardView`)가 같은 뷰다. 사진 밑에 `systemGray6` 를 깔아 덮지 않는 곳은 평소
+  배경이 보인다 — 익스텐션은 컨트롤러 뷰가 원래 `systemGray6` 이라 꽉 채우기·100%(기본)는 예전과 같은 픽셀.
+  맞춤·크기 변경은 **프레임만** 바꾼다: 이미지는 `cachedBgImage`(다운샘플본)를 `backgroundImageId` 가 바뀔 때만
+  다시 읽는다 — 슬라이더마다 디코딩·리샘플하면 익스텐션 메모리(~30MB)를 위협한다.
+  **한손 모드**: 배경은 띠까지 바깥 HStack 에서 한 번 그리되 사진은 띠를 뺀 **본체 기준**(`photoFocusInsets`).
+  꽉 채우기는 크기를 표면 전체(띠 포함) 기준으로 두고 위치만 본체 쪽으로 민다 — 사진이 표면 이상이면 예전처럼
+  가운데(100% 기본 = 띠 밑까지 덮는 예전 픽셀), 작으면 본체 가운데(표면 밖으로는 안 나감). 전체 보이기는 크기부터
+  본체 기준이다 — 표면 기준이면 402pt·0.82(본체 329pt)에서 375pt 사진이 띠 밑으로 샌다.
+  **안내 문구의 함정**: 자르기 화면이 사진을 **고정 비율 375:260** 으로 자른다. 실제 키보드 비율은 폰 폭
+  (375~440pt)·높이 배율에 따라 달라 꽉 채우기는 그 차이만큼 더 자르고(440pt 폰 기본 높이 = 사진 높이 ~15%)
+  전체 보이기는 그것만 되살린다 — 자를 때 뺀 부분은 어떤 설정으로도 안 돌아온다(다시 골라야 함). 외형 푸터·
+  증상 라우터 문구를 이 사실과 맞출 것. "% 표시"는 `ThemeSettings.backgroundImageScalePercent`(잘라 쓴 값,
+  NaN 에서 `Int(_:)` 크래시 방지)로만.
+  `ThemeSettings` 는 손으로 쓴 `init(from:)`(확장)에서 모든 키를 `decodeIfPresent` — 합성 디코딩은 키 하나만
+  없어도 통째로 실패해 `loadAll()` 이 테마·배경 사진을 `.default` 로 날린다. 새 필드는 `CodingKeys` 에도 넣을 것
+  (`BackgroundImageFitTests` — `test_keyboardView_*` 는 실제 `KeyboardView` 를 사진 있음/없음으로 두 번 그려
+  달라진 픽셀 상자로 테마 배선·한손 배치를 본다)

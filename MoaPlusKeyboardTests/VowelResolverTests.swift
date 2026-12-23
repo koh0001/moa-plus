@@ -29,7 +29,7 @@ final class VowelResolverTests: XCTestCase {
         // ㅓ = ←
         XCTAssertEqual(resolver.resolve(directions: [.left]).vowel, .ㅓ)
 
-        // ㅡ = ↙ (new default diagonal mapping per CLAUDE.md: ↙↘ = ㅡ, ↖↗ = ㅣ)
+        // ㅡ = ↙ (new default diagonal mapping per .claude/rules/gesture.md: ↙↘ = ㅡ, ↖↗ = ㅣ)
         XCTAssertEqual(resolver.resolve(directions: [.downLeft]).vowel, .ㅡ)
 
         // ㅣ = ↖ (new default diagonal mapping)

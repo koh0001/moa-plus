@@ -554,7 +554,7 @@ class KeyboardViewModel: ObservableObject {
     ///   알 수 없으므로 판정을 포기한다.
     ///
     /// 앞뒤 nil 을 이렇게 가르는 건 `freezeComposerIfCaretMoved` 가 쓰는 것과 같은
-    /// 구분법이다 (CLAUDE.md "커서 탭" 항목).
+    /// 구분법이다 (.claude/rules/host-text.md "커서 탭" 항목).
     func shouldArmAutoCapitalization(before: String?, after: String?, hostHasText: Bool) -> Bool? {
         guard let before else {
             if !hostHasText { return true }
