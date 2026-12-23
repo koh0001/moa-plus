@@ -20,7 +20,7 @@
 | `MoaPlusKeyboard/Views/` | 키보드 화면. `KeyboardView` → `ConsonantGridView`(그리드) → `ConsonantKeyView`(키), `FunctionRowView`(기능행) |
 | `MoaPlusKeyboard/Utilities/` | 설정 저장소 · 치수 계산 · 햅틱 · 소리 · 조기 터치 |
 | `MoaPlusKeyboard/Resources/` | 커스텀 클릭음 `click_*.caf` (`scripts/make_click_sounds.py` 가 만든다) |
-| `MoaPlusKeyboardTests/` · `MoaPlusUITests/` | 유닛 테스트 · UI 테스트(설정 검색 · 증상 라우터) |
+| `MoaPlusKeyboardTests/` · `MoaPlusUITests/` | 유닛 테스트 · UI 테스트(설정 검색 · 증상 라우터 · 세로 라인별 보정) |
 | `scripts/` · `docs/` | 타깃 멤버십 추가 · 클릭음 합성 · 리뷰 수집 스크립트 / 개발 문서 · 개인정보 페이지 |
 
 `MoaPlus/Settings/SpecialCharSettingsView.swift` 는 ⚠️ 도달 불가 고아 화면이고 문구도 틀렸다 — 참고하지 말 것.

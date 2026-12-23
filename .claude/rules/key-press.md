@@ -1,5 +1,6 @@
 ---
 paths:
+  - "MoaPlusKeyboard/Utilities/KeyboardSettings.swift"
   - "MoaPlusKeyboard/ViewModels/KeyboardViewModel.swift"
   - "MoaPlusKeyboard/Views/ConsonantGridView.swift"
   - "MoaPlusKeyboard/Views/ConsonantKeyView.swift"

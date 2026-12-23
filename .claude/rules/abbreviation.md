@@ -1,5 +1,6 @@
 ---
 paths:
+  - "MoaPlusKeyboard/KeyboardViewController.swift"
   - "MoaPlusKeyboard/ViewModels/KeyboardViewModel.swift"
   - "MoaPlusKeyboard/Engine/AbbreviationEngine.swift"
   - "MoaPlusKeyboard/Models/ShortcutExpansion.swift"

@@ -1,5 +1,6 @@
 ---
 paths:
+  - "MoaPlusKeyboard/KeyboardViewController.swift"
   - "MoaPlusKeyboard/Models/KeyboardMode.swift"
   - "MoaPlusKeyboard/Models/LayoutCustomization.swift"
   - "MoaPlusKeyboard/Utilities/KeyboardMetrics.swift"
