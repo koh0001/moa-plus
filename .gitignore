@@ -29,8 +29,9 @@ Pods/
 # oh-my-claudecode local state
 .omc/
 
-# Claude Code local state
-.claude/
+# Claude Code local state (기능별 규칙 .claude/rules/ 만 추적)
+.claude/*
+!.claude/rules/
 
 # Superpowers brainstorm session files
 .superpowers/

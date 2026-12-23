@@ -101,7 +101,7 @@ final class KeyboardSettings: ObservableObject {
     /// 그리드 렌더 1회에 구조체 복사 약 56회 + Color 할당 약 56회가 나갔다.
     /// 테마가 바뀔 때만 다시 계산한다.
     ///
-    /// CLAUDE.md 가 "매번 직접 읽음"을 제약으로 명시한 것은 `HapticManager` 다
+    /// .claude/rules/feedback.md 가 "매번 직접 읽음"을 제약으로 명시한 것은 `HapticManager` 다
     /// (키 입력당 1회라 비용이 무시 가능하고, 설정 즉시 반영이 목적) — 렌더 경로에는
     /// 해당하지 않으므로 `HapticManager` 는 건드리지 않았다.
     private(set) var resolvedKeyBackground: Color = ThemeSettings.default.resolvedKeyBackground
