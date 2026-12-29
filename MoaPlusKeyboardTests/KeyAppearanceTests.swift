@@ -75,6 +75,8 @@ final class KeyAppearanceTests: XCTestCase {
                 for color in [theme.keyBackgroundColor, theme.functionKeyBackgroundColor] {
                     let base = color.resolve(in: environment)
                     let pressed = PressedKeyStyle(color: color, pressed: .red).resolve(in: environment).resolve(in: environment)
+                    let glass = PressedKeyStyle(color: color, pressed: .red, onGlass: true).resolve(in: environment).resolve(in: environment)
+                    XCTAssertEqual(glass, scheme == .light ? Color.red.resolve(in: environment) : pressed, "\(theme) \(scheme)")
                     if luminance(base) > 0.5 {
                         XCTAssertEqual(pressed, Color.red.resolve(in: environment), "\(theme) \(scheme)")
                     } else {
