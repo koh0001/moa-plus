@@ -161,6 +161,8 @@
 		3A2FCBC12FA210D9006847D0 /* Exceptions for "MoaPlus" folder in "MoaPlusKeyboardTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Settings/DebugBoardStore.swift,
+				Settings/MailComposeView.swift,
 				Views/WinterDecoration.swift,
 			);
 			target = 3A2FCBAD2FA210D9006847D0 /* MoaPlusKeyboardTests */;
