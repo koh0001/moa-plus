@@ -61,6 +61,33 @@ final class KeyAppearanceTests: XCTestCase {
         XCTAssertEqual(settings.keyFont(size: 16, weight: .medium), .system(size: 20, weight: .heavy))
     }
 
+    /// 어두운 키는 누르면 눈에 띄게 밝아지고 글자는 계속 읽힌다. 밝은 키는 넘겨받은 색 그대로다.
+    func test_pressedKeyStandsOutOnDarkKeys() {
+        func luminance(_ c: Color.Resolved) -> Float { 0.2126 * c.linearRed + 0.7152 * c.linearGreen + 0.0722 * c.linearBlue }
+        func contrast(_ a: Color.Resolved, _ b: Color.Resolved) -> Float {
+            let (x, y) = (luminance(a), luminance(b))
+            return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+        }
+        for scheme in [ColorScheme.light, .dark] {
+            var environment = EnvironmentValues()
+            environment.colorScheme = scheme
+            for theme in ButtonTheme.allCases {
+                for color in [theme.keyBackgroundColor, theme.functionKeyBackgroundColor] {
+                    let base = color.resolve(in: environment)
+                    let pressed = PressedKeyStyle(color: color, pressed: .red).resolve(in: environment).resolve(in: environment)
+                    let glass = PressedKeyStyle(color: color, pressed: .red, onGlass: true).resolve(in: environment).resolve(in: environment)
+                    XCTAssertEqual(glass, scheme == .light ? Color.red.resolve(in: environment) : pressed, "\(theme) \(scheme)")
+                    if luminance(base) > 0.5 {
+                        XCTAssertEqual(pressed, Color.red.resolve(in: environment), "\(theme) \(scheme)")
+                    } else {
+                        XCTAssertGreaterThan(contrast(pressed, base), 1.5, "\(theme) \(scheme)")
+                        XCTAssertGreaterThan(contrast(pressed, theme.keyTextColor.resolve(in: environment)), 3, "\(theme) \(scheme)")
+                    }
+                }
+            }
+        }
+    }
+
     func test_glassClearsBackgroundAndRestoresIt() {
         var theme = ThemeSettings()
         theme.setKeyboardBackgroundOpacity(0.6)

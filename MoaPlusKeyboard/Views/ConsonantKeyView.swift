@@ -458,10 +458,26 @@ func keySurface(_ color: Color, pressed: Color? = nil, shadow: CGFloat = 0) -> s
     let shadow = pressed == nil ? shadow : 0
     if #available(iOS 26.0, *), KeyboardSettings.shared.usesGlassKeys {
         GlassKeySurface(color: color).equatable()
-            .overlay { if let pressed { shape.fill(pressed) } }
+            .overlay { if let pressed { shape.fill(PressedKeyStyle(color: color, pressed: pressed, onGlass: true)) } }
     } else {
-        shape.fill(pressed ?? color)
+        shape.fill(PressedKeyStyle(color: color, pressed: pressed))
             .shadow(color: .black.opacity(shadow > 0 ? 0.2 : 0), radius: shadow, y: shadow)
+    }
+}
+
+/// 누른 키 색. 어두운 키는 넘겨받은 색(반대쪽 키 색 · 투명도)과 차이가 거의 없어 티가 안 난다 — 대신 밝힌다.
+struct PressedKeyStyle: ShapeStyle {
+    let color: Color
+    let pressed: Color?
+    /// 밝은 화면의 유리는 어두운 색도 회색으로 밝혀 그린다 — 거기서 또 밝히면 안 누른 키와 같아진다.
+    var onGlass = false
+
+    func resolve(in environment: EnvironmentValues) -> Color {
+        guard let pressed else { return color }
+        if onGlass, environment.colorScheme == .light { return pressed }
+        let c = color.resolve(in: environment)
+        let luminance = 0.2126 * c.linearRed + 0.7152 * c.linearGreen + 0.0722 * c.linearBlue
+        return luminance < 0.15 ? Color(c).mix(with: .white, by: 0.25) : pressed
     }
 }
 
