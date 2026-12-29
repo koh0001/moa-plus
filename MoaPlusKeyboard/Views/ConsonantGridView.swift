@@ -168,6 +168,7 @@ struct KeyGridView: View {
                             onShiftLongPress: { onShiftLongPress?(row, column) },
                             onGestureCancel: { onGestureCancel?(row, column) }
                         )
+                        .equatable()
                         }   // close else branch (slot B intercept)
                     }
                 }
