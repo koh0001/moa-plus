@@ -32,9 +32,12 @@ struct KeyView: View {
     /// 시스템이 터치를 가져가 SwiftUI 제스처가 끝내 오지 않았을 때 뷰모델의 진행 중
     /// 제스처(활성 키·팝업)를 입력 확정 없이 걷는다. `EarlyTouch.swift` 참조.
     var onGestureCancel: (() -> Void)? = nil
+    var settingsRevision = KeyboardSettings.shared.revision
 
     @State private var isHighlighted = false
     @State private var pressLinger = false
+    /// 누를 때마다 는다 — 연타할 때 앞 탭이 예약한 '표시 끄기' 가 다음 탭의 표시를 끄지 않게 한다.
+    @State private var pressCount = 0
     @State private var showNumberPopup = false
     @State private var longPressTimer: Timer?
 
@@ -77,12 +80,12 @@ struct KeyView: View {
         }
         .frame(width: keySize.width, height: keySize.height)
         .onChange(of: isPressed) { _, pressed in
-            if pressed {
-                pressLinger = true
-            } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + Self.pressLingerDuration) {
-                    pressLinger = false
-                }
+            guard pressed else { return }
+            pressLinger = true
+            pressCount += 1
+            let press = pressCount
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.minimumPressDisplay) {
+                if pressCount == press { pressLinger = false }
             }
         }
         .gesture(
@@ -320,12 +323,13 @@ struct KeyView: View {
     }
 
     /// 눌림 표시 여부. 짧은 탭은 누름→뗌이 한두 프레임 안에 끝나 표시가 그려지기도 전에
-    /// 사라지므로 `pressLinger` 로 뗀 뒤 잠깐 더 남긴다 (앱스토어 리뷰 2026-09-28
+    /// 사라지므로 `pressLinger` 로 최소 시간을 채운다 (앱스토어 리뷰 2026-09-28
     /// "자음만 클릭했을 때도 누른 표시가 났으면").
     private var showsPressed: Bool { isPressed || isHighlighted || pressLinger }
 
-    /// 눌림 표시를 뗀 뒤 남기는 시간. 연타 속도(~100ms 간격)를 넘지 않게 짧게 둔다.
-    static let pressLingerDuration: TimeInterval = 0.08
+    /// 눌림 표시의 최소 시간. **누른 때부터** 잰다 — 뗀 때부터 재면 같은 키를 연타할 때 다음 누름까지
+    /// 표시가 이어져 탭마다 깜빡이지 않는다. 연타 간격(~100ms)을 넘지 않게 짧게 둔다.
+    static let minimumPressDisplay: TimeInterval = 0.08
 
     private func themedBackgroundColor(pressed showsPressed: Bool) -> Color {
         // 미리 계산된 색 캐시를 읽는다 — ThemeSettings 를 통째로 복사하면 키마다
@@ -428,6 +432,20 @@ struct KeyView: View {
 
     private func hideNumberPopup() {
         showNumberPopup = false
+    }
+}
+
+/// 키 하나를 칠 때마다 그리드가 두 번 이상 다시 계산된다. 보이는 값이 같은 키는 건너뛴다 — 안 그러면 누른 키 하나
+/// 때문에 28개 키를 모두 다시 만든다. 클로저는 비교하지 않는다: 자리(row·column)와 `content` 로만 갈리고 같은 뷰모델을 부른다.
+/// **키 모양에 쓰는 값을 더하면 여기에도 넣을 것** (설정은 `settingsRevision` 이 한꺼번에 맡는다).
+extension KeyView: Equatable {
+    static func == (a: Self, b: Self) -> Bool {
+        a.content == b.content && a.keySize == b.keySize && a.isPressed == b.isPressed
+            && a.previewVowel == b.previewVowel && a.longPressNumber == b.longPressNumber
+            && a.secondaryAction == b.secondaryAction && a.showSecondaryHints == b.showSecondaryHints
+            && a.hintSize == b.hintSize && a.isGestureActive == b.isGestureActive
+            && a.row == b.row && a.column == b.column && a.shiftState == b.shiftState && a.mode == b.mode
+            && a.settingsRevision == b.settingsRevision
     }
 }
 

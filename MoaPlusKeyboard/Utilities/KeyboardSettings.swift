@@ -519,6 +519,10 @@ final class KeyboardSettings: ObservableObject {
     private var lastSelfPostAt: TimeInterval = 0
     private var observerToken: UnsafeMutableRawPointer?
 
+    /// 설정이 하나라도 바뀌면 늘어난다. 키 뷰는 설정을 `shared` 에서 바로 읽으므로, 다시 그릴지 판단할 때 이 값을 본다.
+    private(set) var revision = 0
+    private var revisionCancellable: AnyCancellable?
+
     // MARK: - Initialization
 
     private init() {
@@ -536,6 +540,7 @@ final class KeyboardSettings: ObservableObject {
         }
         loadAll()
         registerCrossProcessObserver()
+        revisionCancellable = objectWillChange.sink { [unowned self] in revision &+= 1 }
     }
 
     deinit {
