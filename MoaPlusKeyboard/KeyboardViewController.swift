@@ -28,10 +28,10 @@ class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedback {
     /// already re-applies on every show; this covers the split-screen /
     /// side-by-side case where no re-appearance happens.
     private var heightScaleCancellable: AnyCancellable?
+    private var backgroundOpacityCancellable: AnyCancellable?
     /// 하단 여백 두 설정(자동 토글 / 추가 여백)에 대한 구독.
     /// `heightScaleCancellable` 과 같은 이유 — 호스트 앱에서 슬라이더를 드래그하는
     /// 동안에도 컨테이너 높이가 따라가야 한다(스플릿 뷰에서는 재등장이 없다).
-    private var backgroundOpacityCancellable: AnyCancellable?
     private var bottomInsetCancellables: Set<AnyCancellable> = []
     /// 약어 후보 바는 키보드 VStack 안에 끼어들어가므로, 컨테이너 높이를 그만큼
     /// 늘리지 않으면 아래쪽 기능행이 잘린다(실기기 확인). 표시 상태를 여기서 들고 있다가
