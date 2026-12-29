@@ -32,19 +32,35 @@ final class DebugBoardUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["방금 저장한 기록 1개"].waitForExistence(timeout: 5))
         shot(app, "board-saved")
 
+        // 공유를 끝내면(여기서는 복사) 보냈는지 묻고, 그렇다고 해야 "보냄" 이 붙는다.
+        app.swipeUp()
+        reveal(app.buttons["파일로 공유하기"], in: app)
+        app.buttons["파일로 공유하기"].tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 30))
+        let copy = app.cells.matching(NSPredicate(format: "label IN {'Copy', '복사'}")).firstMatch
+        copy.tap()
+        let confirm = app.alerts.buttons["보냄으로 표시"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10), "보냈는지 묻지 않았다")
+        shot(app, "board-confirm")
+        confirm.tap()
+
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["입력 기록 보드"].waitForNonExistence(timeout: 5))
         openBoard(app)
         XCTAssertFalse(app.staticTexts["저장했습니다"].exists)
         XCTAssertFalse(app.staticTexts["방금 저장한 기록 1개"].exists)
         reveal(app.staticTexts[text], in: app)
+        XCTAssertTrue(app.staticTexts["보냄"].firstMatch.exists)
         shot(app, "board-older")
     }
 
     @MainActor
     private func openBoard(_ app: XCUIApplication) {
         reveal(app.staticTexts["입력 기록 보드"], in: app)
-        app.staticTexts["입력 기록 보드"].firstMatch.tap()
+        let row = app.staticTexts["입력 기록 보드"].firstMatch
+        row.tap()
+        // 스크롤이 막 멈춘 직후의 탭은 가끔 빗나간다.
+        if !app.textViews["debugBoard.editor"].waitForExistence(timeout: 5) { row.tap() }
         XCTAssertTrue(app.textViews["debugBoard.editor"].waitForExistence(timeout: 5))
     }
 

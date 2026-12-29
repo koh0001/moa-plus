@@ -10,6 +10,8 @@ struct DebugBoardView: View {
     @State private var justSaved = false
     @State private var mailReport: DebugReport?
     @State private var shareItem: ShareItem?
+    /// 공유를 끝낸 기록. 보냈다고 확인해 줄 때만 "보냄" 으로 표시한다.
+    @State private var sharedEntryIDs: Set<UUID>?
     @State private var showingFileError = false
     @State private var showingMailUnavailableAlert = false
     @State private var showingGitHubCopiedAlert = false
@@ -151,8 +153,19 @@ struct DebugBoardView: View {
             .ignoresSafeArea()
         }
         .sheet(item: $shareItem) { item in
-            ReportShareSheet(url: item.url) { store.markSent(item.report.entryIDs) }
-                .ignoresSafeArea()
+            ReportShareSheet(url: item.url) {
+                if !item.report.entryIDs.isEmpty { sharedEntryIDs = item.report.entryIDs }
+            }
+            .ignoresSafeArea()
+        }
+        .alert("개발자에게 보냈나요?", isPresented: Binding(
+            get: { sharedEntryIDs != nil && shareItem == nil },
+            set: { if !$0 { sharedEntryIDs = nil } }
+        ), presenting: sharedEntryIDs) { ids in
+            Button("보냄으로 표시") { store.markSent(ids) }
+            Button("아니요", role: .cancel) {}
+        } message: { _ in
+            Text("보낸 기록에 ‘보냄’ 표시를 남깁니다. 복사하거나 파일로 저장만 했다면 ‘아니요’를 고르세요.")
         }
         .alert("파일을 만들지 못했습니다", isPresented: $showingFileError) {
             Button("확인", role: .cancel) {}
@@ -219,18 +232,16 @@ struct DebugBoardView: View {
     }
 }
 
-/// 리포트 파일용 공유 시트. `ShareLink` 는 실제로 보냈는지 알려 주지 않아 "보냄" 표시를 할 수 없다.
+/// 리포트 파일용 공유 시트. `ShareLink` 는 공유가 끝났는지 알려 주지 않는다.
+/// 끝났다고 다 보낸 것은 아니라(메모 · 복사 · 파일에 저장) 부르는 쪽이 사용자에게 묻는다.
 private struct ReportShareSheet: UIViewControllerRepresentable {
     let url: URL
-    let onSent: () -> Void
+    let onCompleted: () -> Void
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-        controller.completionWithItemsHandler = { activity, completed, _, _ in
-            // 복사 · 파일에 저장은 아직 보낸 것이 아니다.
-            let keptOnDevice = activity == .copyToPasteboard
-                || activity?.rawValue == "com.apple.DocumentManagerUICore.SaveToFiles"
-            if completed && !keptOnDevice { onSent() }
+        controller.completionWithItemsHandler = { _, completed, _, _ in
+            if completed { onCompleted() }
         }
         return controller
     }
