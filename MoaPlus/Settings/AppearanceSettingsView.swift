@@ -95,7 +95,7 @@ struct AppearanceSettingsView: View {
                 }
                 Slider(value: $settings.themeSettings.functionKeyBackgroundOpacity, in: 0.1...1.0, step: 0.05)
 
-                if #available(iOS 26.0, *) {
+                if KeyboardSettings.supportsGlassKeys {
                     Toggle("리퀴드 글래스 키", isOn: $settings.themeSettings.liquidGlassKeysEnabled)
                 }
             } header: {

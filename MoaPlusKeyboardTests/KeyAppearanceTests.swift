@@ -70,6 +70,15 @@ final class KeyAppearanceTests: XCTestCase {
         }
     }
 
+    func test_glassIsOffOnOldIPhones() {
+        for old in ["iPhone12,1", "iPhone12,8", "iPhone13,4"] {
+            XCTAssertTrue(KeyboardSettings.isTooSlowForGlass(machine: old), old)
+        }
+        for ok in ["iPhone14,5", "iPhone14,6", "iPhone17,1", "iPad13,1", "arm64"] {
+            XCTAssertFalse(KeyboardSettings.isTooSlowForGlass(machine: ok), ok)
+        }
+    }
+
     /// 배경 진하기 0 이면 키 사이 틈이 실제로 투명하고, 기본값이면 불투명하다.
     @MainActor
     func test_backgroundOpacityReachesTheGapsBetweenKeys() throws {

@@ -56,7 +56,7 @@ struct NewFeaturesModalView: View {
                 icon: "square.on.square.dashed",
                 tint: .teal,
                 title: "투명한 배경과 리퀴드 글래스 키",
-                detail: "설정 › 외형에서 키보드 배경 진하기를 낮추면 뒤 화면이 흐리게 비칩니다. iOS 26 이상에서는 '리퀴드 글래스 키'도 켤 수 있습니다."
+                detail: "설정 › 외형에서 키보드 배경 진하기를 낮추면 뒤 화면이 흐리게 비칩니다. iOS 26 이상, 아이폰 13 이상에서는 '리퀴드 글래스 키'도 켤 수 있습니다."
             ),
         ]),
         FeatureGroup(title: "더 찾기 쉽고 편하게", features: [

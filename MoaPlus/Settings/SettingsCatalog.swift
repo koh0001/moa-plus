@@ -311,9 +311,9 @@ enum SettingsCatalog {
         ),
     ] + glassEntries
 
-    /// 리퀴드 글래스는 iOS 26 이상에서만 설정이 보인다 — 아래 버전에서는 검색에도 나오지 않는다.
+    /// 리퀴드 글래스는 쓸 수 있는 기기에서만 설정이 보인다 — 아니면 검색에도 나오지 않는다.
     private static var glassEntries: [SettingsEntry] {
-        guard #available(iOS 26.0, *) else { return [] }
+        guard KeyboardSettings.supportsGlassKeys else { return [] }
         return [SettingsEntry(
             title: "리퀴드 글래스 키",
             icon: "drop",
