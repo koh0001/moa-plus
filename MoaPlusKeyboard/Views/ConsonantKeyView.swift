@@ -462,18 +462,6 @@ private struct GlassKeySurface: View, Equatable {
     }
 }
 
-extension View {
-    /// 안쪽 유리 키를 한 번에 그린다. 따로 그리면 키마다 뒤 화면을 새로 떠서 한 프레임의 오프스크린 패스가 약 150번이 된다.
-    @ViewBuilder
-    func glassKeyContainer() -> some View {
-        if #available(iOS 26.0, *), KeyboardSettings.shared.usesGlassKeys {
-            GlassEffectContainer(spacing: 0) { self }
-        } else {
-            self
-        }
-    }
-}
-
 // Legacy alias for compatibility
 typealias ConsonantKeyView = KeyView
 

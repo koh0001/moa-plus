@@ -322,7 +322,6 @@ struct KeyboardView: View {
                     }
                     .padding(KeyboardMetrics.keySpacing)
                     .padding(.bottom, bottomInset)
-                    .glassKeyContainer()
 
                     // Gesture overlay (shown when enabled or forced, and in Korean mode)
                     if (settings.showGesturePreview || viewModel.forceShowGesturePreview) && viewModel.keyboardMode == .korean {
