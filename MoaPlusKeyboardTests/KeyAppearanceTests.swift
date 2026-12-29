@@ -63,11 +63,8 @@ final class KeyAppearanceTests: XCTestCase {
 
     func test_glassNeedsIOS26() {
         settings.themeSettings.liquidGlassKeysEnabled = true
-        if #available(iOS 26.0, *) {
-            XCTAssertTrue(settings.usesGlassKeys)
-        } else {
-            XCTAssertFalse(settings.usesGlassKeys)
-        }
+        XCTAssertEqual(settings.usesGlassKeys, KeyboardSettings.supportsGlassKeys)
+        if #unavailable(iOS 26.0) { XCTAssertFalse(settings.usesGlassKeys) }
     }
 
     func test_glassIsOffOnOldIPhones() {
