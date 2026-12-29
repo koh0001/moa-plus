@@ -6,16 +6,30 @@ struct ContentView: View {
 
     @State private var showFirstLaunchModal = false
     @State private var showWhatsNewModal = false
+    @State private var isWinter = Self.isWinterNow
+    @State private var isHomeVisible = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
             ZStack {
+                // 겨울에는 라이트 모드에서도 밤하늘 — 밝은 배경에서는 눈도 흰 글자도 묻힌다.
+                if isWinter {
+                    Color.black.ignoresSafeArea()
+                }
+
                 LinearGradient(
                     colors: [deepBlue, accentBlue.opacity(0.3)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
                 .ignoresSafeArea()
+
+                if isWinter {
+                    SnowfallView(isPaused: reduceMotion || !isHomeVisible || scenePhase != .active)
+                        .ignoresSafeArea()
+                }
 
                 VStack(spacing: 0) {
                     Spacer()
@@ -28,6 +42,7 @@ struct ContentView: View {
                             .frame(width: 100, height: 100)
                             .clipShape(RoundedRectangle(cornerRadius: 22))
                             .shadow(color: accentBlue.opacity(0.4), radius: 12, y: 4)
+                            .snowCapped(isWinter, seed: 1, cornerRadius: 22)
 
                         Text("모아+")
                             .font(.system(size: 40, weight: .bold))
@@ -50,6 +65,7 @@ struct ContentView: View {
 
                     // Status card
                     KeyboardStatusCard(accentColor: accentBlue)
+                        .snowCapped(isWinter, seed: 2, cornerRadius: 14)
                         .padding(.horizontal, 24)
 
                     Spacer()
@@ -66,6 +82,7 @@ struct ContentView: View {
                                     RoundedRectangle(cornerRadius: 12)
                                         .fill(accentBlue)
                                 )
+                                .snowCapped(isWinter, seed: 3, cornerRadius: 12)
                         }
 
                         NavigationLink(destination: TypingPracticeListView()) {
@@ -82,6 +99,7 @@ struct ContentView: View {
                                                 .stroke(.white.opacity(0.25), lineWidth: 1)
                                         )
                                 )
+                                .snowCapped(isWinter, seed: 4, cornerRadius: 12)
                         }
 
                         NavigationLink(destination: SettingsMainView()) {
@@ -98,6 +116,7 @@ struct ContentView: View {
                                                 .stroke(.white.opacity(0.3), lineWidth: 1)
                                         )
                                 )
+                                .snowCapped(isWinter, seed: 5, cornerRadius: 12)
                         }
 
                     }
@@ -106,6 +125,13 @@ struct ContentView: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
+            // 다른 화면으로 들어가 있는 동안에는 눈을 그리지 않는다.
+            .onAppear { isHomeVisible = true }
+            .onDisappear { isHomeVisible = false }
+        }
+        // 앱을 켜 둔 채 계절이 바뀌어도 돌아올 때 맞춰진다.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { isWinter = Self.isWinterNow }
         }
         .onAppear {
             // UI 테스트에서는 모달을 아예 띄우지 않는다. 시트가 홈 화면을 덮으면
@@ -146,6 +172,13 @@ struct ContentView: View {
 
     private static var isUITesting: Bool {
         ProcessInfo.processInfo.arguments.contains(uiTestingLaunchArgument)
+    }
+
+    /// UI 테스트는 날짜에 따라 결과가 달라지면 안 되므로 `-winterHome` 을 넘길 때만 겨울 화면이다.
+    private static var isWinterNow: Bool {
+        isUITesting
+            ? ProcessInfo.processInfo.arguments.contains("-winterHome")
+            : WinterSeason.isActive(on: Date())
     }
 
     /// 현재 앱 버전. `NewFeaturesModalView.appVersion` 과 같은 값을 써야 모달이
