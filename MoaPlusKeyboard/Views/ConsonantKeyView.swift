@@ -41,7 +41,8 @@ struct KeyView: View {
     var body: some View {
         ZStack {
             // Key background
-            keySurface(themedBackgroundColor, shadow: showsPressed ? 0 : 1)
+            keySurface(themedBackgroundColor(pressed: false),
+                       pressed: showsPressed ? themedBackgroundColor(pressed: true) : nil, shadow: 1)
 
             // Key label
             keyLabel
@@ -326,7 +327,7 @@ struct KeyView: View {
     /// 눌림 표시를 뗀 뒤 남기는 시간. 연타 속도(~100ms 간격)를 넘지 않게 짧게 둔다.
     static let pressLingerDuration: TimeInterval = 0.08
 
-    private var themedBackgroundColor: Color {
+    private func themedBackgroundColor(pressed showsPressed: Bool) -> Color {
         // 미리 계산된 색 캐시를 읽는다 — ThemeSettings 를 통째로 복사하면 키마다
         // 구조체 복사(String? 필드 때문에 ARC 발생) + Color 재생성이 일어난다.
         //
@@ -432,15 +433,32 @@ struct KeyView: View {
 
 /// 키 바탕. 모든 키가 이 함수로 그린다 — 리퀴드 글래스를 한 곳에서 켜고 끈다.
 /// `View` 가 아니라 함수인 이유: 설정만 바뀌고 색이 같으면 SwiftUI 가 하위 `View` 갱신을 건너뛴다.
+/// 누르는 동안의 색은 `pressed` 로 따로 넘긴다 — 유리는 다시 그리는 값이 커서 눌러도 그대로 두고 위에 덮는다.
 @ViewBuilder
-func keySurface(_ color: Color, shadow: CGFloat = 0) -> some View {
+func keySurface(_ color: Color, pressed: Color? = nil, shadow: CGFloat = 0) -> some View {
     let shape = RoundedRectangle(cornerRadius: KeyboardMetrics.keyCornerRadius)
+    let shadow = pressed == nil ? shadow : 0
     if #available(iOS 26.0, *), KeyboardSettings.shared.usesGlassKeys {
-        // 색을 옅게 입혀 테마 · 눌림 표시(반대쪽 키 색)와 글자 대비를 남긴다.
-        Color.clear.glassEffect(.regular.tint(color.opacity(0.75)), in: shape)
+        GlassKeySurface(color: color).equatable()
+            .overlay { if let pressed { shape.fill(pressed) } }
     } else {
-        shape.fill(color)
+        shape.fill(pressed ?? color)
             .shadow(color: .black.opacity(shadow > 0 ? 0.2 : 0), radius: shadow, y: shadow)
+    }
+}
+
+/// 유리 키 한 장. 색이 같으면 다시 만들지 않는다 — 다른 키를 칠 때마다 유리 35장이 새로 만들어지면
+/// iPhone 16 Pro 에서도 초당 100ms 넘게 끊긴다(실측).
+@available(iOS 26.0, *)
+private struct GlassKeySurface: View, Equatable {
+    let color: Color
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.color == b.color }
+
+    var body: some View {
+        // 색을 옅게 입혀 테마와 글자 대비를 남긴다.
+        Color.clear.glassEffect(.regular.tint(color.opacity(0.75)),
+                                in: RoundedRectangle(cornerRadius: KeyboardMetrics.keyCornerRadius))
     }
 }
 
