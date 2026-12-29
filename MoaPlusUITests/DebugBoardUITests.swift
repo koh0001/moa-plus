@@ -57,7 +57,10 @@ final class DebugBoardUITests: XCTestCase {
     @MainActor
     private func openBoard(_ app: XCUIApplication) {
         reveal(app.staticTexts["입력 기록 보드"], in: app)
-        app.staticTexts["입력 기록 보드"].firstMatch.tap()
+        let row = app.staticTexts["입력 기록 보드"].firstMatch
+        row.tap()
+        // 스크롤이 막 멈춘 직후의 탭은 가끔 빗나간다.
+        if !app.textViews["debugBoard.editor"].waitForExistence(timeout: 5) { row.tap() }
         XCTAssertTrue(app.textViews["debugBoard.editor"].waitForExistence(timeout: 5))
     }
 
