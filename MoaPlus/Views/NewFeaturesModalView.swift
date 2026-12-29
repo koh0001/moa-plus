@@ -23,6 +23,8 @@ struct NewFeaturesModalView: View {
         let features: [Feature]
     }
 
+    /// v2.4.0 — 키 글자·배경 진하기·리퀴드 글래스(모두 기본값은 예전 모습), 리포트 파일로 보내기, 설정 메뉴 정리.
+    /// 자리가 바뀐 메뉴는 업데이트만으로 달라지므로 어디로 갔는지 적는다.
     /// v2.3.3 — 커스텀 클릭음 5종 + 음량(기본 꺼짐 = 기본음). 켜는 경로와 전체 접근이 필요하다는 점을 적는다.
     /// v2.3.2 — 옛 키보드가 메모리에 남아 생기던 겹받침 순서 오타(이슈 #63)와 진동 중복(#64).
     /// v2.3.1 — 리뷰 요청 5개(엔터 키 좁게·괄호 후 글자 자판·가운데 배치·텍스트 대치·미리보기 글자). 모두 기본 꺼짐이라
@@ -43,6 +45,34 @@ struct NewFeaturesModalView: View {
     /// 프리셋(메일 제보 2건). v2.2.2 — 백스페이스 삭제 단위(앱스토어 리뷰). v2.2.1 — 복합모음 경로
     /// 옵션(이슈 #29). 이전 릴리스 항목들은 뒤에 남겨 둔다.
     private let groups: [FeatureGroup] = [
+        FeatureGroup(title: "내 손에 맞는 모양", features: [
+            Feature(
+                icon: "textformat.size",
+                tint: .blue,
+                title: "키 글자 크기와 굵기",
+                detail: "설정 › 외형에서 키 글자를 80~125%로 조절하고 굵기를 고를 수 있습니다. 기본값은 지금 모습 그대로입니다."
+            ),
+            Feature(
+                icon: "square.on.square.dashed",
+                tint: .teal,
+                title: "투명한 배경과 리퀴드 글래스 키",
+                detail: "설정 › 외형에서 키보드 배경 진하기를 낮추면 뒤 화면이 흐리게 비칩니다. iOS 26 이상에서는 '리퀴드 글래스 키'도 켤 수 있습니다."
+            ),
+        ]),
+        FeatureGroup(title: "더 찾기 쉽고 편하게", features: [
+            Feature(
+                icon: "list.bullet",
+                tint: .indigo,
+                title: "설정 메뉴 정리",
+                detail: "'키보드' 안에 있던 레이아웃 · 크기 · 제스처 같은 항목이 설정 첫 화면으로 나왔습니다. 저장해 둔 설정은 그대로입니다."
+            ),
+            Feature(
+                icon: "paperplane",
+                tint: .orange,
+                title: "제보를 파일로 간편하게",
+                detail: "설정 › 입력 기록 보드에서 리포트를 파일로 만들어 메일이나 공유로 보낼 수 있습니다. 저장한 기록과 보낸 기록도 구분됩니다."
+            ),
+        ]),
         FeatureGroup(title: "키 소리 고르기", features: [
             Feature(
                 icon: "speaker.wave.2",
