@@ -13,17 +13,18 @@ final class AppearanceUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
 
-        reveal(app.sliders["글자 크기"], in: app)
-        shot(app, "appearance-text")
-        reveal(app.sliders["키보드 배경 진하기"], in: app)
-        app.swipeUp(velocity: .slow)
+        // 글래스 토글은 글자 크기 바로 위(키 모양)에 있다. 지나치며 렌더되므로 존재만 본다.
         let glass = app.switches["리퀴드 글래스 키"].firstMatch
         if #available(iOS 26.0, *) {
-            XCTAssertTrue(glass.waitForExistence(timeout: 3))
-        } else {
-            XCTAssertFalse(glass.waitForExistence(timeout: 3), "iOS 26 미만에서 리퀴드 글래스가 보인다")
+            reveal(glass, in: app)
         }
-        shot(app, "appearance-shape")
+        reveal(app.sliders["글자 크기"], in: app)
+        if #unavailable(iOS 26.0) {
+            XCTAssertFalse(glass.exists, "iOS 26 미만에서 리퀴드 글래스가 보인다")
+        }
+        shot(app, "appearance-text")
+        reveal(app.sliders["키보드 배경 진하기"], in: app)
+        shot(app, "appearance-background")
     }
 
     @MainActor

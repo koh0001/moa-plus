@@ -353,7 +353,7 @@ struct LayoutCustomizationView: View {
                 )
             }
         }
-        .navigationTitle("레이아웃 커스터마이즈")
+        .navigationTitle("레이아웃")
         .alert("셀 편집", isPresented: $showingCellEdit) {
             TextField("문자", text: $cellEditText)
             Button("취소", role: .cancel) {}

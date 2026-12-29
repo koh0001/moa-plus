@@ -80,7 +80,7 @@ struct AppearanceSettingsView: View {
             // Key opacity
             Section {
                 HStack {
-                    Text("키 배경 투명도")
+                    Text("키 진하기")
                     Spacer()
                     Text("\(Int(settings.themeSettings.keyBackgroundOpacity * 100))%")
                         .foregroundColor(.secondary)
@@ -88,16 +88,20 @@ struct AppearanceSettingsView: View {
                 Slider(value: $settings.themeSettings.keyBackgroundOpacity, in: 0.1...1.0, step: 0.05)
 
                 HStack {
-                    Text("기능키 배경 투명도")
+                    Text("기능키 진하기")
                     Spacer()
                     Text("\(Int(settings.themeSettings.functionKeyBackgroundOpacity * 100))%")
                         .foregroundColor(.secondary)
                 }
                 Slider(value: $settings.themeSettings.functionKeyBackgroundOpacity, in: 0.1...1.0, step: 0.05)
+
+                if #available(iOS 26.0, *) {
+                    Toggle("리퀴드 글래스 키", isOn: $settings.themeSettings.liquidGlassKeysEnabled)
+                }
             } header: {
-                Text("키 투명도")
+                Text("키 모양")
             } footer: {
-                Text("배경 이미지를 사용할 때 키를 반투명하게 하면 배경이 보입니다.")
+                Text("진하기를 낮추면 키 뒤로 배경이 비칩니다.")
             }
 
             Section {
@@ -136,12 +140,8 @@ struct AppearanceSettingsView: View {
                 }
                 Slider(value: keyboardBackgroundOpacityBinding, in: 0...1, step: 0.05)
                     .accessibilityLabel("키보드 배경 진하기")
-
-                if #available(iOS 26.0, *) {
-                    Toggle("리퀴드 글래스 키", isOn: $settings.themeSettings.liquidGlassKeysEnabled)
-                }
             } header: {
-                Text("키보드 배경 · 키 모양")
+                Text("키보드 배경")
             } footer: {
                 Text("진하기를 낮추면 키 뒤로 앱 화면이 흐리게 비칩니다. 실제 키보드에서 확인해 보세요.")
             }
@@ -173,7 +173,7 @@ struct AppearanceSettingsView: View {
                         settings.themeSettings.backgroundImageId = nil
                         backgroundPreview = nil
                     } label: {
-                        Label("배경 이미지 제거", systemImage: "trash")
+                        Label("배경 사진 제거", systemImage: "trash")
                     }
                 }
 
@@ -209,20 +209,20 @@ struct AppearanceSettingsView: View {
 
                 // Opacity slider
                 HStack {
-                    Text("배경 투명도")
+                    Text("사진 진하기")
                     Spacer()
                     Text("\(Int(settings.themeSettings.backgroundOpacity * 100))%")
                         .foregroundColor(.secondary)
                 }
                 Slider(value: $settings.themeSettings.backgroundOpacity, in: 0...0.6, step: 0.05)
             } header: {
-                Text("배경 이미지")
+                Text("배경 사진")
             } footer: {
                 // 이슈 #39 리뷰: 자르기 화면은 사진을 **고정 비율 375:260** 으로 자른다(아래 `.sheet`).
                 // 실제 키보드 비율은 폰 폭(375~440pt)·높이 배율(85~135%)에 따라 달라서, 꽉 채우기는
                 // 그 차이만큼 가장자리를 더 자르고(440pt 폰 기본 높이에서 사진 높이의 ~15%) 전체 보이기는
                 // 그만큼을 되살린다. 자를 때 뺀 부분은 어떤 설정으로도 돌아오지 않는다 — 다시 골라야 한다.
-                Text("사진을 고를 때 자른 범위가 배경이 됩니다. 꽉 채우기는 키보드 폭·높이에 맞추느라 가장자리가 조금 더 잘릴 수 있고, ‘전체 보이기’는 자른 범위를 빠짐없이 보여 줍니다. 사진 크기를 줄이면 사진이 덮지 않는 곳은 기본 배경색으로 보입니다. 자를 때 뺀 부분을 쓰려면 사진을 다시 고르세요. 투명도를 조절하여 키 가독성을 유지하세요.")
+                Text("사진을 고를 때 자른 범위가 배경이 됩니다. 꽉 채우기는 키보드 폭·높이에 맞추느라 가장자리가 조금 더 잘릴 수 있고, ‘전체 보이기’는 자른 범위를 빠짐없이 보여 줍니다. 사진 크기를 줄이면 사진이 덮지 않는 곳은 기본 배경색으로 보입니다. 자를 때 뺀 부분을 쓰려면 사진을 다시 고르세요. 글자가 잘 안 보이면 사진 진하기를 낮추세요.")
             }
         }
         .navigationTitle("외형")

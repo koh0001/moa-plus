@@ -219,7 +219,7 @@ struct GestureSettingsView: View {
                 Text("입력 시 긋기 방향과 예측 모음, 그 모음으로 조합될 글자(예: 와 ㅘ)를 화면에 표시합니다.")
             }
         }
-        .navigationTitle("긋기 입력 설정")
+        .navigationTitle("제스처 (긋기)")
     }
 
     private var isFourWay: Bool {
