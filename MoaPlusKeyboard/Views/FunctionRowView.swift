@@ -600,7 +600,7 @@ struct PunctuationSwipeKey: View {
             hint(slots.down)
         }
         .frame(width: width, height: height)
-        .background(keySurface(isPressed ? bg.opacity(0.7) : bg))
+        .background(keySurface(bg, pressed: isPressed ? bg.opacity(0.7) : nil))
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
@@ -668,7 +668,7 @@ struct SlotBVowelKey: View {
             Text("모음").font(.system(size: 9)).foregroundColor(fg.opacity(0.6))
         }
         .frame(width: width, height: height)
-        .background(keySurface(isPressed ? bg.opacity(0.7) : bg))
+        .background(keySurface(bg, pressed: isPressed ? bg.opacity(0.7) : nil))
         .gesture(
             // Named coordinate space ("keyboardPreview") so points are in the
             // keyboard's frame, not the key's local frame. Used by settings
@@ -822,7 +822,7 @@ struct SpaceKeyView: View {
             .frame(width: width, height: height)
             .background(
                 ZStack {
-                    keySurface(isPressed ? themeBackgroundColor.opacity(0.7) : themeBackgroundColor)
+                    keySurface(themeBackgroundColor, pressed: isPressed ? themeBackgroundColor.opacity(0.7) : nil)
                     // While dragging for cursor movement, reveal BOTH edge zones
                     // so the user can see where to aim before reaching one — the
                     // zones are invisible at rest. Each zone shows a chevron in
@@ -963,7 +963,7 @@ struct FunctionKeyView: View {
         content
             .foregroundColor(themeTextColor)
             .frame(width: width, height: height)
-            .background(keySurface(isPressed ? themeBackgroundColor.opacity(0.7) : themeBackgroundColor))
+            .background(keySurface(themeBackgroundColor, pressed: isPressed ? themeBackgroundColor.opacity(0.7) : nil))
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in beginPress() }
