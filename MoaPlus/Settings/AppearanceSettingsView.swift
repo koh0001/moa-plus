@@ -95,13 +95,17 @@ struct AppearanceSettingsView: View {
                 }
                 Slider(value: $settings.themeSettings.functionKeyBackgroundOpacity, in: 0.1...1.0, step: 0.05)
 
-                if #available(iOS 26.0, *) {
+                if KeyboardSettings.supportsGlassKeys {
                     Toggle("리퀴드 글래스 키", isOn: $settings.themeSettings.liquidGlassKeysEnabled)
                 }
             } header: {
                 Text("키 모양")
             } footer: {
-                Text("진하기를 낮추면 키 뒤로 배경이 비칩니다.")
+                if KeyboardSettings.supportsGlassKeys {
+                    Text("리퀴드 글래스 키는 저사양 기기에서 성능 저하가 나타날 수 있습니다.\n진하기를 낮추면 키 뒤로 배경이 비칩니다.")
+                } else {
+                    Text("진하기를 낮추면 키 뒤로 배경이 비칩니다.")
+                }
             }
 
             Section {

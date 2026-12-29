@@ -332,7 +332,7 @@ struct ThemeSettings: Codable, Equatable {
     var keyFontWeight: KeyFontWeight = .standard
     /// 키 뒤 바탕(`systemGray6`)의 진하기. 1.0 = 불투명(기본), 0 = 투명.
     var keyboardBackgroundOpacity: Double = 1.0
-    /// 리퀴드 글래스 키 (iOS 26 이상에서만 그린다 — `KeyboardSettings.usesGlassKeys`).
+    /// 리퀴드 글래스 키 (iOS 26 이상 · 아이폰 13 이상에서만 그린다 — `KeyboardSettings.supportsGlassKeys`).
     var liquidGlassKeysEnabled: Bool = false
 
     /// Haptic events configuration
