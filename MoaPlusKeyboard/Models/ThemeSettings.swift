@@ -195,6 +195,30 @@ enum ButtonTheme: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// 키 글자 굵기. `.standard` 는 자리마다 원래 쓰던 굵기를 그대로 둔다.
+enum KeyFontWeight: String, Codable, CaseIterable {
+    case standard, light, semibold, heavy
+
+    var displayName: String {
+        switch self {
+        case .standard: return "기본"
+        case .light:    return "얇게"
+        case .semibold: return "굵게"
+        case .heavy:    return "더 굵게"
+        }
+    }
+
+    /// `nil` = 자리마다 원래 굵기.
+    var fontWeight: Font.Weight? {
+        switch self {
+        case .standard: return nil
+        case .light:    return .light
+        case .semibold: return .semibold
+        case .heavy:    return .heavy
+        }
+    }
+}
+
 /// 배경 사진을 키보드에 맞추는 방식 (이슈 #39 — 앱스토어 리뷰 "키보드 배경 사진 크기 작게 안 됩니다").
 enum BackgroundImageContentMode: String, Codable, CaseIterable {
     /// 키보드를 꽉 채운다 — 넘치는 부분은 잘린다. 이 설정이 생기기 전의 유일한 동작이자 기본값.
@@ -303,6 +327,14 @@ struct ThemeSettings: Codable, Equatable {
     var keyBackgroundOpacity: Double = 1.0
     var functionKeyBackgroundOpacity: Double = 1.0
 
+    /// 키 글자 크기 배율 · 굵기. 기본값 = 이 설정이 없던 때의 모습 그대로.
+    var keyFontScale: Double = 1.0
+    var keyFontWeight: KeyFontWeight = .standard
+    /// 키 뒤 바탕(`systemGray6`)의 진하기. 1.0 = 불투명(기본), 0 = 투명.
+    var keyboardBackgroundOpacity: Double = 1.0
+    /// 리퀴드 글래스 키 (iOS 26 이상에서만 그린다 — `KeyboardSettings.usesGlassKeys`).
+    var liquidGlassKeysEnabled: Bool = false
+
     /// Haptic events configuration
     var hapticOnTap: Bool = true
     var hapticOnLongPress: Bool = true
@@ -343,6 +375,18 @@ struct ThemeSettings: Codable, Equatable {
         Int((clampedBackgroundImageScale(scale) * 100).rounded())
     }
 
+    static let keyFontScaleRange: ClosedRange<Double> = 0.8...1.25
+
+    /// 그릴 때 쓰는 값. 범위 밖·비정상(NaN) 저장값은 잘라 쓴다.
+    var clampedKeyFontScale: Double {
+        guard keyFontScale.isFinite else { return 1.0 }
+        return min(max(keyFontScale, Self.keyFontScaleRange.lowerBound), Self.keyFontScaleRange.upperBound)
+    }
+    var clampedKeyboardBackgroundOpacity: Double {
+        guard keyboardBackgroundOpacity.isFinite else { return 1.0 }
+        return min(max(keyboardBackgroundOpacity, 0), 1)
+    }
+
     // 저장된 모든 필드를 나열한다 — 빠진 키는 인코딩에서도 조용히 빠진다.
     private enum CodingKeys: String, CodingKey {
         case appearanceMode, buttonTheme, backgroundImageId, backgroundOpacity
@@ -350,6 +394,7 @@ struct ThemeSettings: Codable, Equatable {
         case hapticEnabled, hapticStrength, clickSoundEnabled
         case customKeyBackground, customKeyText, customFunctionKeyBackground
         case keyBackgroundOpacity, functionKeyBackgroundOpacity
+        case keyFontScale, keyFontWeight, keyboardBackgroundOpacity, liquidGlassKeysEnabled
         case hapticOnTap, hapticOnLongPress, hapticOnLayerSwitch, hapticOnAbbreviationConfirm
     }
 }
@@ -378,6 +423,10 @@ extension ThemeSettings {
         customFunctionKeyBackground = try c.decodeIfPresent(CodableColor.self, forKey: .customFunctionKeyBackground) ?? customFunctionKeyBackground
         keyBackgroundOpacity = try c.decodeIfPresent(Double.self, forKey: .keyBackgroundOpacity) ?? keyBackgroundOpacity
         functionKeyBackgroundOpacity = try c.decodeIfPresent(Double.self, forKey: .functionKeyBackgroundOpacity) ?? functionKeyBackgroundOpacity
+        keyFontScale = (try? c.decodeIfPresent(Double.self, forKey: .keyFontScale)) ?? keyFontScale
+        keyFontWeight = (try? c.decodeIfPresent(KeyFontWeight.self, forKey: .keyFontWeight)) ?? keyFontWeight
+        keyboardBackgroundOpacity = (try? c.decodeIfPresent(Double.self, forKey: .keyboardBackgroundOpacity)) ?? keyboardBackgroundOpacity
+        liquidGlassKeysEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .liquidGlassKeysEnabled)) ?? liquidGlassKeysEnabled
         hapticOnTap = try c.decodeIfPresent(Bool.self, forKey: .hapticOnTap) ?? hapticOnTap
         hapticOnLongPress = try c.decodeIfPresent(Bool.self, forKey: .hapticOnLongPress) ?? hapticOnLongPress
         hapticOnLayerSwitch = try c.decodeIfPresent(Bool.self, forKey: .hapticOnLayerSwitch) ?? hapticOnLayerSwitch

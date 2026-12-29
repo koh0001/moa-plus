@@ -41,9 +41,7 @@ struct KeyView: View {
     var body: some View {
         ZStack {
             // Key background
-            RoundedRectangle(cornerRadius: KeyboardMetrics.keyCornerRadius)
-                .fill(themedBackgroundColor)
-                .shadow(color: .black.opacity(0.2), radius: showsPressed ? 0 : 1, y: showsPressed ? 0 : 1)
+            keySurface(themedBackgroundColor, shadow: showsPressed ? 0 : 1)
 
             // Key label
             keyLabel
@@ -177,7 +175,7 @@ struct KeyView: View {
         case .consonant(let consonant):
             VStack(spacing: 2) {
                 Text(String(consonant.compatibilityCharacter))
-                    .font(.system(size: fontSize, weight: .medium))
+                    .font(KeyboardSettings.shared.keyFont(size: fontSize, weight: .medium))
                     .foregroundColor(themedTextColor)
 
                 // Show preview vowel when dragging
@@ -193,7 +191,7 @@ struct KeyView: View {
             let displayText = (mode == .english && s.first?.isLetter == true && shiftState != .off)
                 ? s.uppercased() : s
             Text(displayText)
-                .font(.system(size: fontSize, weight: .medium))
+                .font(KeyboardSettings.shared.keyFont(size: fontSize, weight: .medium))
                 .foregroundColor(themedTextColor)
 
         case .backspace:
@@ -211,14 +209,14 @@ struct KeyView: View {
             case .bar:
                 if let vowel = previewVowel {
                     Text(String(vowel.compatibilityCharacter))
-                        .font(.system(size: fontSize, weight: .medium))
+                        .font(KeyboardSettings.shared.keyFont(size: fontSize, weight: .medium))
                         .foregroundColor(themedTextColor)
                 } else {
                     VStack(spacing: 1) {
                         Text("ㅕ").font(.system(size: 9)).foregroundColor(themedTextColor.opacity(0.5))
                         HStack(spacing: 2) {
                             Text("ㅓ").font(.system(size: 9)).foregroundColor(themedTextColor.opacity(0.5))
-                            Text("ㅣ").font(.system(size: fontSize, weight: .medium)).foregroundColor(themedTextColor)
+                            Text("ㅣ").font(KeyboardSettings.shared.keyFont(size: fontSize, weight: .medium)).foregroundColor(themedTextColor)
                             Text("ㅏ").font(.system(size: 9)).foregroundColor(themedTextColor.opacity(0.5))
                         }
                         Text("ㅑ").font(.system(size: 9)).foregroundColor(themedTextColor.opacity(0.5))
@@ -228,14 +226,14 @@ struct KeyView: View {
             case .dash:
                 if let vowel = previewVowel {
                     Text(String(vowel.compatibilityCharacter))
-                        .font(.system(size: fontSize, weight: .medium))
+                        .font(KeyboardSettings.shared.keyFont(size: fontSize, weight: .medium))
                         .foregroundColor(themedTextColor)
                 } else {
                     VStack(spacing: 1) {
                         Text("ㅗ").font(.system(size: 9)).foregroundColor(themedTextColor.opacity(0.5))
                         HStack(spacing: 2) {
                             Text("ㅛ").font(.system(size: 9)).foregroundColor(themedTextColor.opacity(0.5))
-                            Text("ㅡ").font(.system(size: fontSize, weight: .medium)).foregroundColor(themedTextColor)
+                            Text("ㅡ").font(KeyboardSettings.shared.keyFont(size: fontSize, weight: .medium)).foregroundColor(themedTextColor)
                             Text("ㅠ").font(.system(size: 9)).foregroundColor(themedTextColor.opacity(0.5))
                         }
                         Text("ㅜ").font(.system(size: 9)).foregroundColor(themedTextColor.opacity(0.5))
@@ -244,7 +242,7 @@ struct KeyView: View {
                 }
             case .dot:
                 Text(type.displayLabel)
-                    .font(.system(size: fontSize))
+                    .font(KeyboardSettings.shared.keyFont(size: fontSize))
                     .foregroundColor(themedTextColor)
             }
 
@@ -262,7 +260,7 @@ struct KeyView: View {
                     .foregroundColor(shiftState != .off ? Color.accentColor : themedTextColor)
             } else {
                 Text(type.rawValue)
-                    .font(.system(size: fontSize * 0.7))
+                    .font(KeyboardSettings.shared.keyFont(size: fontSize * 0.7))
                     .foregroundColor(themedTextColor)
             }
 
@@ -273,7 +271,7 @@ struct KeyView: View {
 
         case .quickPunctuation(let punct):
             Text(punct)
-                .font(.system(size: fontSize))
+                .font(KeyboardSettings.shared.keyFont(size: fontSize))
                 .foregroundColor(themedTextColor)
 
         case .slotBVowelKey:
@@ -429,6 +427,20 @@ struct KeyView: View {
 
     private func hideNumberPopup() {
         showNumberPopup = false
+    }
+}
+
+/// 키 바탕. 모든 키가 이 함수로 그린다 — 리퀴드 글래스를 한 곳에서 켜고 끈다.
+/// `View` 가 아니라 함수인 이유: 설정만 바뀌고 색이 같으면 SwiftUI 가 하위 `View` 갱신을 건너뛴다.
+@ViewBuilder
+func keySurface(_ color: Color, shadow: CGFloat = 0) -> some View {
+    let shape = RoundedRectangle(cornerRadius: KeyboardMetrics.keyCornerRadius)
+    if #available(iOS 26.0, *), KeyboardSettings.shared.usesGlassKeys {
+        // 색을 옅게 입혀 테마 · 눌림 표시(반대쪽 키 색)와 글자 대비를 남긴다.
+        Color.clear.glassEffect(.regular.tint(color.opacity(0.75)), in: shape)
+    } else {
+        shape.fill(color)
+            .shadow(color: .black.opacity(shadow > 0 ? 0.2 : 0), radius: shadow, y: shadow)
     }
 }
 

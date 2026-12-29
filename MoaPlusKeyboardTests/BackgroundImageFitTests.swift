@@ -127,7 +127,7 @@ final class BackgroundImageFitTests: XCTestCase {
     }
 
     /// `CodingKeys` 를 손으로 나열했으므로, 필드가 빠지면 인코딩에서 조용히 사라진다.
-    /// 저장되는 키 집합을 이전 버전 키 + 새 키 두 개로 못박는다.
+    /// 저장되는 키 집합을 이전 버전 키 + 그 뒤에 생긴 키로 못박는다.
     func test_encode_writesEveryStoredKey() throws {
         var theme = ThemeSettings()
         theme.backgroundImageId = "photo"  // nil 이면 키가 생략되므로 채운다
@@ -136,7 +136,10 @@ final class BackgroundImageFitTests: XCTestCase {
         let legacyObject = try XCTUnwrap(
             JSONSerialization.jsonObject(with: Data(legacyJSON.utf8)) as? [String: Any])
 
-        let expected = Set(legacyObject.keys).union(["backgroundImageContentMode", "backgroundImageScale"])
+        let expected = Set(legacyObject.keys).union([
+            "backgroundImageContentMode", "backgroundImageScale",
+            "keyFontScale", "keyFontWeight", "keyboardBackgroundOpacity", "liquidGlassKeysEnabled",
+        ])
         XCTAssertEqual(Set(object.keys), expected)
         XCTAssertEqual(object["backgroundImageContentMode"] as? String, "fill")
     }

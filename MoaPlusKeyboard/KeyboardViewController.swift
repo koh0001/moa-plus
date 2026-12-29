@@ -28,6 +28,7 @@ class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedback {
     /// already re-applies on every show; this covers the split-screen /
     /// side-by-side case where no re-appearance happens.
     private var heightScaleCancellable: AnyCancellable?
+    private var backgroundOpacityCancellable: AnyCancellable?
     /// 하단 여백 두 설정(자동 토글 / 추가 여백)에 대한 구독.
     /// `heightScaleCancellable` 과 같은 이유 — 호스트 앱에서 슬라이더를 드래그하는
     /// 동안에도 컨테이너 높이가 따라가야 한다(스플릿 뷰에서는 재등장이 없다).
@@ -89,6 +90,7 @@ class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedback {
         // viewWillAppear's loadAll() lands.
         KeyboardSettings.shared.loadAll()
         applyAppearanceMode()
+        observeBackgroundOpacity()
         setupKeyboardView()
         observeHeightScale()
         observeBottomInset()
@@ -417,6 +419,17 @@ class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedback {
     private func applyAppearanceMode() {
         overrideUserInterfaceStyle =
             KeyboardSettings.shared.themeSettings.appearanceMode.userInterfaceStyle
+    }
+
+    /// 배경을 비치게 하면 바탕은 `KeyboardView` 한 층만 그린다 — 여기까지 칠하면 두 번 겹쳐 비치지 않는다.
+    /// 불투명(기본)이면 첫 프레임 깜빡임을 막는 `systemGray6` 를 그대로 둔다 (`viewDidLoad`).
+    private func observeBackgroundOpacity() {
+        backgroundOpacityCancellable = KeyboardSettings.shared.$themeSettings
+            .map { $0.clampedKeyboardBackgroundOpacity < 1 }
+            .removeDuplicates()
+            .sink { [weak self] isTranslucent in
+                self?.view.backgroundColor = isTranslucent ? .clear : .systemGray6
+            }
     }
 
     /// `loadAll()` reassigns every @Published on each cross-process change, so

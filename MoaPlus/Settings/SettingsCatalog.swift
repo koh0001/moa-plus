@@ -265,6 +265,18 @@ enum SettingsCatalog {
             keywords: ["테마", "색", "색상", "배경", "이미지", "사진", "다크", "밝기", "투명"]
         ),
         SettingsEntry(
+            title: "키 글자 크기 · 굵기",
+            icon: "textformat.size",
+            destination: .appearance,
+            keywords: ["글자", "글씨", "폰트", "크기", "크게", "작게", "굵기", "굵게", "얇게", "두껍게"]
+        ),
+        SettingsEntry(
+            title: "키보드 배경 진하기 (투명)",
+            icon: "square.dashed",
+            destination: .appearance,
+            keywords: ["투명", "반투명", "투명도", "배경", "비치"]
+        ),
+        SettingsEntry(
             title: "배경 사진 크기 · 맞춤",
             icon: "photo",
             destination: .appearance,
@@ -294,7 +306,18 @@ enum SettingsCatalog {
             // 앱스토어 리뷰 "텍스트 대치를 연동하거나 불러올 수 있으면" (2026-10).
             keywords: ["텍스트 대치", "텍스트대치", "대치", "단축키", "iOS", "아이폰 설정", "불러오기", "연동"]
         ),
-    ]
+    ] + glassEntries
+
+    /// 리퀴드 글래스는 iOS 26 이상에서만 설정이 보인다 — 아래 버전에서는 검색에도 나오지 않는다.
+    private static var glassEntries: [SettingsEntry] {
+        guard #available(iOS 26.0, *) else { return [] }
+        return [SettingsEntry(
+            title: "리퀴드 글래스 키",
+            icon: "drop",
+            destination: .appearance,
+            keywords: ["리퀴드", "글래스", "글라스", "유리", "liquid", "glass", "키 모양"]
+        )]
+    }
 
     /// 증상 라우터. 리뷰에서 실제로 관찰된 불만을 그대로 항목화했다.
     static let symptoms: [SettingsSymptom] = [

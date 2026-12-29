@@ -9,6 +9,7 @@ paths:
   - "MoaPlusKeyboardTests/ThemeDarkMode*"
   - "MoaPlusKeyboardTests/BackgroundImage*"
   - "MoaPlusKeyboardTests/KeyboardSettingsCache*"
+  - "MoaPlusKeyboardTests/KeyAppearance*"
 ---
 
 # 테마 · 키 눌림 표시 · 배경 사진
@@ -44,3 +45,11 @@ paths:
   없어도 통째로 실패해 `loadAll()` 이 테마·배경 사진을 `.default` 로 날린다. 새 필드는 `CodingKeys` 에도 넣을 것
   (`BackgroundImageFitTests` — `test_keyboardView_*` 는 실제 `KeyboardView` 를 사진 있음/없음으로 두 번 그려
   달라진 픽셀 상자로 테마 배선·한손 배치를 본다)
+- **키 글자 크기 · 굵기**: 키 글자는 `KeyboardSettings.keyFont(size:weight:)` 로만 만든다 — `.system(size:)` 을 직접
+  쓰면 그 키만 설정을 안 따른다. 작은 힌트 · 아이콘 · 드래그 미리보기는 일부러 뺐다. 기본값(100% · 기본 굵기)은
+  설정이 없던 때와 같은 픽셀이어야 한다 (`KeyAppearanceTests`)
+- **키보드 배경 진하기**: 100% 미만이면 컨트롤러 뷰를 `.clear` 로 바꾸고 `KeyboardView` 의 `systemGray6` 한 층만
+  비친다 — 둘 다 칠하면 겹쳐서 안 비친다. 뒤에 보이는 것은 iOS 가 흐리게 처리한 앱 화면이다
+- **리퀴드 글래스 키 (iOS 26+)**: 키 바탕은 모두 `keySurface(_:shadow:)` 로 그린다. 그 아래 버전에서는 설정이 켜져
+  있어도 기존 모양이고 설정 항목도 안 보인다. 시뮬레이터 측정으로 익스텐션 메모리가 약 5MB 늘었다(iOS 26.5:
+  36~38MB → 41~43MB, 다시 열어도 쌓이지 않음) — 기본값을 켜짐으로 바꾸려면 실기기 메모리부터 잴 것
