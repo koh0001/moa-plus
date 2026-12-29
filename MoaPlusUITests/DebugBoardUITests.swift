@@ -43,6 +43,8 @@ final class DebugBoardUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 10), "보냈는지 묻지 않았다")
         shot(app, "board-confirm")
         confirm.tap()
+        // 알림이 닫히는 동안에는 뒤로 버튼이 잠겨 있어 탭이 무시된다.
+        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["입력 기록 보드"].waitForNonExistence(timeout: 5))
