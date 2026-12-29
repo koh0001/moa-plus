@@ -33,7 +33,7 @@ final class KeyAppearanceTests: XCTestCase {
         theme.keyFontScale = 1.2
         theme.keyFontWeight = .heavy
         theme.keyboardBackgroundOpacity = 0.3
-        theme.liquidGlassKeysEnabled = true
+        theme.setLiquidGlassKeys(true)
         XCTAssertEqual(try JSONDecoder().decode(ThemeSettings.self, from: JSONEncoder().encode(theme)), theme)
 
         let unknown = try JSONDecoder().decode(
@@ -59,6 +59,37 @@ final class KeyAppearanceTests: XCTestCase {
         settings.themeSettings.keyFontScale = 1.25
         settings.themeSettings.keyFontWeight = .heavy
         XCTAssertEqual(settings.keyFont(size: 16, weight: .medium), .system(size: 20, weight: .heavy))
+    }
+
+    func test_glassClearsBackgroundAndRestoresIt() {
+        var theme = ThemeSettings()
+        theme.setKeyboardBackgroundOpacity(0.6)
+        theme.setLiquidGlassKeys(true)
+        XCTAssertEqual(theme.keyboardBackgroundOpacity, 0)
+        theme.setLiquidGlassKeys(true)
+        theme.setLiquidGlassKeys(false)
+        XCTAssertEqual(theme.keyboardBackgroundOpacity, 0.6)
+    }
+
+    func test_backgroundChosenWithGlassIsKept() {
+        for chosen in [0, 0.3] {
+            var theme = ThemeSettings()
+            theme.setLiquidGlassKeys(true)
+            theme.setKeyboardBackgroundOpacity(chosen)
+            for enabled in [false, true, false] {
+                theme.setLiquidGlassKeys(enabled)
+                XCTAssertEqual(theme.keyboardBackgroundOpacity, chosen)
+            }
+        }
+    }
+
+    /// 이 기능 전에 글래스를 켜 둔 저장값 — 읽을 때도 끌 때도 배경을 바꾸지 않는다.
+    func test_existingGlassUserKeepsBackground() throws {
+        var theme = try JSONDecoder().decode(ThemeSettings.self, from: Data(
+            #"{"liquidGlassKeysEnabled":true,"keyboardBackgroundOpacity":0.8}"#.utf8))
+        XCTAssertEqual(theme.keyboardBackgroundOpacity, 0.8)
+        theme.setLiquidGlassKeys(false)
+        XCTAssertEqual(theme.keyboardBackgroundOpacity, 0.8)
     }
 
     func test_glassNeedsIOS26() {

@@ -334,6 +334,10 @@ struct ThemeSettings: Codable, Equatable {
     var keyboardBackgroundOpacity: Double = 1.0
     /// 리퀴드 글래스 키 (iOS 26 이상 · 아이폰 13 이상에서만 그린다 — `KeyboardSettings.supportsGlassKeys`).
     var liquidGlassKeysEnabled: Bool = false
+    /// 글래스를 켜면서 배경을 0% 로 바꾸기 전의 진하기. 끌 때 되돌린다.
+    var backgroundOpacityBeforeGlass: Double?
+    /// 글래스를 켠 채 배경 진하기를 직접 고른 적이 있다 — 그 뒤로는 켜고 끌 때 값을 바꾸지 않는다.
+    var keepsBackgroundOpacityWithGlass: Bool = false
 
     /// Haptic events configuration
     var hapticOnTap: Bool = true
@@ -387,6 +391,26 @@ struct ThemeSettings: Codable, Equatable {
         return min(max(keyboardBackgroundOpacity, 0), 1)
     }
 
+    /// 글래스 토글. 회색 바탕이 깔려 있으면 유리에 비칠 것이 없어 배경도 함께 투명하게 한다.
+    mutating func setLiquidGlassKeys(_ enabled: Bool) {
+        guard enabled != liquidGlassKeysEnabled else { return }
+        liquidGlassKeysEnabled = enabled
+        if enabled, !keepsBackgroundOpacityWithGlass {
+            backgroundOpacityBeforeGlass = keyboardBackgroundOpacity
+            keyboardBackgroundOpacity = 0
+        } else if !enabled, let before = backgroundOpacityBeforeGlass {
+            keyboardBackgroundOpacity = before
+            backgroundOpacityBeforeGlass = nil
+        }
+    }
+
+    /// 배경 진하기 슬라이더.
+    mutating func setKeyboardBackgroundOpacity(_ value: Double) {
+        keyboardBackgroundOpacity = value
+        backgroundOpacityBeforeGlass = nil
+        keepsBackgroundOpacityWithGlass = liquidGlassKeysEnabled
+    }
+
     // 저장된 모든 필드를 나열한다 — 빠진 키는 인코딩에서도 조용히 빠진다.
     private enum CodingKeys: String, CodingKey {
         case appearanceMode, buttonTheme, backgroundImageId, backgroundOpacity
@@ -395,6 +419,7 @@ struct ThemeSettings: Codable, Equatable {
         case customKeyBackground, customKeyText, customFunctionKeyBackground
         case keyBackgroundOpacity, functionKeyBackgroundOpacity
         case keyFontScale, keyFontWeight, keyboardBackgroundOpacity, liquidGlassKeysEnabled
+        case backgroundOpacityBeforeGlass, keepsBackgroundOpacityWithGlass
         case hapticOnTap, hapticOnLongPress, hapticOnLayerSwitch, hapticOnAbbreviationConfirm
     }
 }
@@ -427,6 +452,8 @@ extension ThemeSettings {
         keyFontWeight = (try? c.decodeIfPresent(KeyFontWeight.self, forKey: .keyFontWeight)) ?? keyFontWeight
         keyboardBackgroundOpacity = (try? c.decodeIfPresent(Double.self, forKey: .keyboardBackgroundOpacity)) ?? keyboardBackgroundOpacity
         liquidGlassKeysEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .liquidGlassKeysEnabled)) ?? liquidGlassKeysEnabled
+        backgroundOpacityBeforeGlass = try? c.decodeIfPresent(Double.self, forKey: .backgroundOpacityBeforeGlass)
+        keepsBackgroundOpacityWithGlass = (try? c.decodeIfPresent(Bool.self, forKey: .keepsBackgroundOpacityWithGlass)) ?? keepsBackgroundOpacityWithGlass
         hapticOnTap = try c.decodeIfPresent(Bool.self, forKey: .hapticOnTap) ?? hapticOnTap
         hapticOnLongPress = try c.decodeIfPresent(Bool.self, forKey: .hapticOnLongPress) ?? hapticOnLongPress
         hapticOnLayerSwitch = try c.decodeIfPresent(Bool.self, forKey: .hapticOnLayerSwitch) ?? hapticOnLayerSwitch
