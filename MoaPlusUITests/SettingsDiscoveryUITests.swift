@@ -140,6 +140,17 @@ final class SettingsDiscoveryUITests: XCTestCase {
         shot(app, "4-검색 ‘지구봉’ (리뷰 오타 표기)")
     }
 
+    /// 이름이 "진하기"로 바뀌기 전의 말로도 외형 화면을 찾는다.
+    @MainActor
+    func testSearch_findsAppearanceByOldName() throws {
+        let app = openSettings()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("투명도")
+        XCTAssertTrue(exists(app, "테마 · 색상 · 배경 사진"), "예전 이름 ‘투명도’ 로 외형을 찾지 못한다")
+    }
+
     @MainActor
     func testSearch_navigatesToResult() throws {
         let app = openSettings()

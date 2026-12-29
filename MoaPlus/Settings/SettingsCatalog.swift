@@ -262,10 +262,10 @@ enum SettingsCatalog {
             keywords: ["대문자", "영문", "영어", "첫글자", "시프트", "shift", "caps", "자동대문자", "길게", "꾹"]
         ),
         SettingsEntry(
-            title: "테마 · 색상 · 배경 이미지",
+            title: "테마 · 색상 · 배경 사진",
             icon: "paintbrush",
             destination: .appearance,
-            keywords: ["테마", "색", "색상", "배경", "이미지", "사진", "다크", "밝기", "투명"]
+            keywords: ["테마", "색", "색상", "배경", "이미지", "사진", "다크", "밝기", "투명", "투명도", "진하기"]
         ),
         SettingsEntry(
             title: "키 글자 크기 · 굵기",
