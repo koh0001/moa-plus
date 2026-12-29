@@ -10,7 +10,9 @@ struct MailComposeView: UIViewControllerRepresentable {
     let recipient: String
     let subject: String
     let body: String
-    var onFinish: (() -> Void)? = nil
+    /// 본문에 넣기엔 긴 리포트는 텍스트 파일로 붙인다.
+    var attachment: (data: Data, fileName: String)? = nil
+    var onFinish: ((MFMailComposeResult) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
 
@@ -20,18 +22,21 @@ struct MailComposeView: UIViewControllerRepresentable {
         vc.setToRecipients([recipient])
         vc.setSubject(subject)
         vc.setMessageBody(body, isHTML: false)
+        if let attachment {
+            vc.addAttachmentData(attachment.data, mimeType: "text/plain", fileName: attachment.fileName)
+        }
         return vc
     }
 
     func updateUIViewController(_ uiViewController: MFMailComposeViewController, context: Context) {}
 
     final class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
-        let onFinish: (() -> Void)?
-        init(onFinish: (() -> Void)?) { self.onFinish = onFinish }
+        let onFinish: ((MFMailComposeResult) -> Void)?
+        init(onFinish: ((MFMailComposeResult) -> Void)?) { self.onFinish = onFinish }
         func mailComposeController(_ controller: MFMailComposeViewController,
                                    didFinishWith result: MFMailComposeResult,
                                    error: Error?) {
-            controller.dismiss(animated: true) { [onFinish] in onFinish?() }
+            controller.dismiss(animated: true) { [onFinish] in onFinish?(result) }
         }
     }
 }
