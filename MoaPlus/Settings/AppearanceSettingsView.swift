@@ -96,13 +96,16 @@ struct AppearanceSettingsView: View {
                 Slider(value: $settings.themeSettings.functionKeyBackgroundOpacity, in: 0.1...1.0, step: 0.05)
 
                 if KeyboardSettings.supportsGlassKeys {
-                    Toggle("리퀴드 글래스 키", isOn: $settings.themeSettings.liquidGlassKeysEnabled)
+                    Toggle("리퀴드 글래스 키", isOn: Binding(
+                        get: { settings.themeSettings.liquidGlassKeysEnabled },
+                        set: { settings.themeSettings.setLiquidGlassKeys($0) }
+                    ))
                 }
             } header: {
                 Text("키 모양")
             } footer: {
                 if KeyboardSettings.supportsGlassKeys {
-                    Text("리퀴드 글래스 키는 저사양 기기에서 성능 저하가 나타날 수 있습니다.\n진하기를 낮추면 키 뒤로 배경이 비칩니다.")
+                    Text("리퀴드 글래스 키를 켜면 키보드 배경 진하기도 0%로 바뀝니다. 저사양 기기에서 성능 저하가 나타날 수 있습니다.\n진하기를 낮추면 키 뒤로 배경이 비칩니다.")
                 } else {
                     Text("진하기를 낮추면 키 뒤로 배경이 비칩니다.")
                 }
@@ -263,7 +266,7 @@ struct AppearanceSettingsView: View {
     private var keyboardBackgroundOpacityBinding: Binding<Double> {
         Binding(
             get: { settings.themeSettings.clampedKeyboardBackgroundOpacity },
-            set: { settings.themeSettings.keyboardBackgroundOpacity = $0 }
+            set: { settings.themeSettings.setKeyboardBackgroundOpacity($0) }
         )
     }
 

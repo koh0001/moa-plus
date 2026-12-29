@@ -131,6 +131,7 @@ final class BackgroundImageFitTests: XCTestCase {
     func test_encode_writesEveryStoredKey() throws {
         var theme = ThemeSettings()
         theme.backgroundImageId = "photo"  // nil 이면 키가 생략되므로 채운다
+        theme.backgroundOpacityBeforeGlass = 1
         let object = try XCTUnwrap(
             JSONSerialization.jsonObject(with: JSONEncoder().encode(theme)) as? [String: Any])
         let legacyObject = try XCTUnwrap(
@@ -139,6 +140,7 @@ final class BackgroundImageFitTests: XCTestCase {
         let expected = Set(legacyObject.keys).union([
             "backgroundImageContentMode", "backgroundImageScale",
             "keyFontScale", "keyFontWeight", "keyboardBackgroundOpacity", "liquidGlassKeysEnabled",
+            "backgroundOpacityBeforeGlass", "keepsBackgroundOpacityWithGlass",
         ])
         XCTAssertEqual(Set(object.keys), expected)
         XCTAssertEqual(object["backgroundImageContentMode"] as? String, "fill")
