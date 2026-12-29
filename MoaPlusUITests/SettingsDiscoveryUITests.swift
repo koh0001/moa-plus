@@ -149,9 +149,9 @@ final class SettingsDiscoveryUITests: XCTestCase {
         field.typeText("각도")
 
         tap(app, "긋기 각도")
-        XCTAssertTrue(app.navigationBars["긋기 입력 설정"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.navigationBars["제스처 (긋기)"].waitForExistence(timeout: 5),
                       "검색 결과를 탭했는데 긋기 설정 화면으로 가지 않았다")
-        shot(app, "5-검색 결과 탭 → 긋기 입력 설정")
+        shot(app, "5-검색 결과 탭 → 제스처 (긋기)")
     }
 
     /// 이슈 #29 — 제보에 등장한 표기("뫄")로 복합모음 경로 항목에 도달하고, 화면에
@@ -169,13 +169,13 @@ final class SettingsDiscoveryUITests: XCTestCase {
         shot(app, "5b-검색 ‘뫄’")
 
         tap(app, "복합모음 경로")
-        XCTAssertTrue(app.navigationBars["긋기 입력 설정"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.navigationBars["제스처 (긋기)"].waitForExistence(timeout: 5),
                       "검색 결과를 탭했는데 긋기 설정 화면으로 가지 않았다")
         XCTAssertTrue(exists(app, "세로 왕복만"),
                       "긋기 설정에 ‘세로 왕복만’ 선택지가 보이지 않는다 — GestureSettingsView 섹션 확인")
         XCTAssertTrue(exists(app, "직각 꺾기 + 세로 왕복"),
                       "기본 선택지 ‘직각 꺾기 + 세로 왕복’ 이 보이지 않는다")
-        shot(app, "5c-긋기 입력 설정 — 복합모음 경로 섹션")
+        shot(app, "5c-제스처 (긋기) — 복합모음 경로 섹션")
     }
 
     // MARK: - 증상 라우터
@@ -199,11 +199,11 @@ final class SettingsDiscoveryUITests: XCTestCase {
         tap(app, "이럴 때 어떻게 하나요")
         tap(app, "‘모’가 ‘뫄’로, ‘보’가 ‘봐’로 찍혀요")
 
-        XCTAssertTrue(app.navigationBars["긋기 입력 설정"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.navigationBars["제스처 (긋기)"].waitForExistence(timeout: 5),
                       "‘모→뫄’ 증상을 탭했는데 긋기 설정 화면으로 가지 않았다")
         XCTAssertTrue(exists(app, "세로 왕복만"),
                       "도착 화면에 해결책(‘세로 왕복만’)이 보이지 않는다")
-        shot(app, "7b-증상 ‘모→뫄’ → 긋기 입력 설정")
+        shot(app, "7b-증상 ‘모→뫄’ → 제스처 (긋기)")
     }
 
     /// 앱스토어 리뷰(모음만 지워짐) 증상 행 → 백스페이스 설정. 새 "글자 단위"
@@ -242,9 +242,9 @@ final class SettingsDiscoveryUITests: XCTestCase {
         tap(app, "이럴 때 어떻게 하나요")
         tap(app, "오타가 잦아요")
 
-        XCTAssertTrue(app.navigationBars["긋기 입력 설정"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.navigationBars["제스처 (긋기)"].waitForExistence(timeout: 5),
                       "‘오타가 잦아요’ 가 긋기 설정으로 가지 않았다")
-        shot(app, "7-증상 → 긋기 입력 설정")
+        shot(app, "7-증상 → 제스처 (긋기)")
     }
 
     @MainActor
@@ -260,11 +260,25 @@ final class SettingsDiscoveryUITests: XCTestCase {
 
     // MARK: - 네이밍 트랩 회귀 가드
 
+    /// 설정 루트의 키보드 항목은 한 번에 들어가고, 화면 제목이 행 이름과 같다.
+    @MainActor
+    func testKeyboardRowsOpenDirectlyWithMatchingTitles() throws {
+        let app = openSettings()
+        shot(app, "0-설정 메뉴")
+        for title in ["레이아웃", "크기 · 전환 키", "제스처 (긋기)", "롱프레스 (보조 매핑)", "백스페이스", "입력 동작"] {
+            tap(app, title)
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5), "‘\(title)’ 화면 제목이 행 이름과 다르다")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.navigationBars["설정"].waitForExistence(timeout: 5))
+        }
+    }
+
     /// 행은 "소리 · 진동"인데 도착 화면 제목이 "반응"이면, "반응속도가 느리다"는
     /// 사용자를 다시 사운드·햅틱 화면으로 끌어들이게 된다. 두 곳이 어긋나지 않도록 고정.
     @MainActor
     func testFeedbackRowAndScreenTitleAgree() throws {
         let app = openSettings()
+        app.swipeUp()  // iOS 26 은 화면 아래 검색창이 이 행을 덮는다
         tap(app, "소리 · 진동")
 
         XCTAssertTrue(app.navigationBars["소리 · 진동"].waitForExistence(timeout: 5),

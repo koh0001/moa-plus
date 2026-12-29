@@ -16,10 +16,12 @@ enum SettingsDestination: String, Hashable, CaseIterable {
     /// 탐색 경로 표시용. 검색 결과에서 "어디에 있는 설정인지"를 알려준다.
     var breadcrumb: String {
         switch self {
-        case .layout, .size, .gesture, .gestureTest, .longPress, .backspace, .inputBehavior:
+        case .layout, .size, .gesture, .gestureTest, .longPress, .backspace, .inputBehavior, .abbreviation:
             return "설정 › 키보드"
-        case .appearance, .feedback, .abbreviation, .debugBoard:
-            return "설정"
+        case .appearance, .feedback:
+            return "설정 › 모양 · 소리"
+        case .debugBoard:
+            return "설정 › 기록 · 제보"
         }
     }
 
@@ -225,7 +227,8 @@ enum SettingsCatalog {
             title: "입력 기록 보드",
             icon: "note.text",
             destination: .debugBoard,
-            keywords: ["기록", "보드", "메모", "디버그", "실측", "오타기록", "테스트입력"]
+            keywords: ["기록", "보드", "메모", "디버그", "실측", "오타기록", "테스트입력",
+                       "제보", "신고", "버그", "리포트", "문의", "개발자", "메일", "보내기", "파일"]
         ),
         SettingsEntry(
             title: "스페이스 드래그 커서 이동",

@@ -90,7 +90,7 @@ struct LongPressSettingsView: View {
                 .foregroundColor(.red)
             }
         }
-        .navigationTitle("롱프레스")
+        .navigationTitle("롱프레스 (보조 매핑)")
         .sheet(item: $editingAction) { action in
             EditSecondaryKeyView(action: action) { updated in
                 if let index = settings.secondaryKeyActions.firstIndex(where: { $0.keyId == updated.keyId }) {

@@ -38,7 +38,8 @@ final class ColumnCorrectionUITests: XCTestCase {
             // SwiftUI Toggle 은 셀 중앙이 아니라 스위치 쪽을 눌러야 확실히 바뀐다.
             toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         }
-        XCTAssertEqual((toggle.value as? String) == "1", on, "토글 상태를 바꾸지 못했다")
+        let changed = expectation(for: NSPredicate(format: "value == %@", on ? "1" : "0"), evaluatedWith: toggle)
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 5), .completed, "토글 상태를 바꾸지 못했다")
     }
 
     /// ㅅ 키 중앙에서 `degrees`(오른쪽 0°, 반시계) 방향으로 `length`pt 직선을 긋고 최종 모음을 읽는다.
@@ -61,7 +62,6 @@ final class ColumnCorrectionUITests: XCTestCase {
         app.launchArguments += ["-uiTesting"]
         app.launch()
         element(app, "모아키 설정").tap()
-        element(app, "키보드").tap()
         element(app, "제스처 (긋기)").tap()
 
         // 맨 오른쪽 열(ㅅ)에서 ↗(ㅣ)↔↑(ㅗ) 경계 근처를 2° 간격으로.
