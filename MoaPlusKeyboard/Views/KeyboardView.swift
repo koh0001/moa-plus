@@ -34,7 +34,7 @@ struct KeyboardView: View {
     ///   `BackgroundImageLayout.displayRect`.
     private func keyboardBackground(photoFocusInsets: EdgeInsets = EdgeInsets()) -> some View {
         ZStack {
-            Color(.systemGray6)
+            Color(.systemGray6).opacity(settings.themeSettings.clampedKeyboardBackgroundOpacity)
             if let image = backgroundImageOverride ?? cachedBgImage {
                 let theme = settings.themeSettings
                 KeyboardBackgroundImageView(
@@ -223,11 +223,7 @@ struct KeyboardView: View {
                 .font(.system(size: size, weight: .semibold))
                 .foregroundColor(settings.resolvedKeyText)
                 .frame(width: 44, height: 44)
-                .background(
-                    RoundedRectangle(cornerRadius: KeyboardMetrics.keyCornerRadius)
-                        .fill(settings.resolvedFunctionKeyBackground)
-                        .shadow(color: .black.opacity(0.2), radius: 1, y: 1)
-                )
+                .background(keySurface(settings.resolvedFunctionKeyBackground, shadow: 1))
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .contentShape(Rectangle())
         }

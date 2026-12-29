@@ -36,9 +36,7 @@ struct NumberPadView: View {
             Text(key)
                 .font(.system(size: 22))
                 .frame(width: keyWidth, height: keyHeight)
-                .background(RoundedRectangle(cornerRadius: KeyboardMetrics.keyCornerRadius)
-                    .fill(theme.resolvedFunctionKeyBackground)
-                    .shadow(color: .black.opacity(0.2), radius: 1, y: 1))
+                .background(keySurface(theme.resolvedFunctionKeyBackground, shadow: 1))
                 .foregroundColor(theme.resolvedKeyText)
                 .contentShape(Rectangle())
                 .onLongPressGesture(minimumDuration: 0, pressing: { pressing in
@@ -47,11 +45,9 @@ struct NumberPadView: View {
         } else {
             Button(action: { onDigit(key) }) {
                 Text(key)
-                    .font(.system(size: 22))
+                    .font(theme.keyFont(size: 22))
                     .frame(width: keyWidth, height: keyHeight)
-                    .background(RoundedRectangle(cornerRadius: KeyboardMetrics.keyCornerRadius)
-                        .fill(theme.resolvedKeyBackground)
-                        .shadow(color: .black.opacity(0.2), radius: 1, y: 1))
+                    .background(keySurface(theme.resolvedKeyBackground, shadow: 1))
                     .foregroundColor(theme.resolvedKeyText)
                     .contentShape(Rectangle())
             }

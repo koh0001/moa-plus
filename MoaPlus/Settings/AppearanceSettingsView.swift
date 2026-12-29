@@ -100,13 +100,55 @@ struct AppearanceSettingsView: View {
                 Text("배경 이미지를 사용할 때 키를 반투명하게 하면 배경이 보입니다.")
             }
 
+            Section {
+                preview
+
+                HStack {
+                    Text("글자 크기")
+                    Spacer()
+                    Text("\(Int((settings.themeSettings.clampedKeyFontScale * 100).rounded()))%")
+                        .foregroundColor(.secondary)
+                }
+                Slider(value: keyFontScaleBinding, in: ThemeSettings.keyFontScaleRange, step: 0.05)
+                    .accessibilityLabel("글자 크기")
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("글자 굵기")
+                    Picker("글자 굵기", selection: $settings.themeSettings.keyFontWeight) {
+                        ForEach(KeyFontWeight.allCases, id: \.self) { weight in
+                            Text(weight.displayName).tag(weight)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .accessibilityLabel("글자 굵기")
+                }
+            } header: {
+                Text("키 글자")
+            }
+
+            Section {
+                HStack {
+                    Text("키보드 배경 진하기")
+                    Spacer()
+                    Text("\(Int((settings.themeSettings.clampedKeyboardBackgroundOpacity * 100).rounded()))%")
+                        .foregroundColor(.secondary)
+                }
+                Slider(value: keyboardBackgroundOpacityBinding, in: 0...1, step: 0.05)
+                    .accessibilityLabel("키보드 배경 진하기")
+
+                if #available(iOS 26.0, *) {
+                    Toggle("리퀴드 글래스 키", isOn: $settings.themeSettings.liquidGlassKeysEnabled)
+                }
+            } header: {
+                Text("키보드 배경 · 키 모양")
+            } footer: {
+                Text("배경을 낮추면 키 뒤가 투명해집니다.")
+            }
+
             // Background Image
             Section {
-                // Keyboard preview — renders the real production KeyboardView
-                // so theme / background / opacity changes match exactly what
-                // the user sees when typing.
-                KeyboardPreviewView()
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                preview
 
                 // Image picker
                 PhotosPicker(selection: $selectedPhoto, matching: .images) {
@@ -200,6 +242,26 @@ struct AppearanceSettingsView: View {
     }
 
     // MARK: - Helpers
+
+    /// 실제 키보드와 같은 `KeyboardView` 라 바꾸는 즉시 그대로 보인다.
+    private var preview: some View {
+        KeyboardPreviewView()
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+    }
+
+    private var keyFontScaleBinding: Binding<Double> {
+        Binding(
+            get: { settings.themeSettings.clampedKeyFontScale },
+            set: { settings.themeSettings.keyFontScale = $0 }
+        )
+    }
+
+    private var keyboardBackgroundOpacityBinding: Binding<Double> {
+        Binding(
+            get: { settings.themeSettings.clampedKeyboardBackgroundOpacity },
+            set: { settings.themeSettings.keyboardBackgroundOpacity = $0 }
+        )
+    }
 
     /// "사진 크기 N%" — 그리는 크기와 같은 잘라 쓴 값 (`ThemeSettings.backgroundImageScalePercent`).
     private var backgroundImageScalePercent: Int {

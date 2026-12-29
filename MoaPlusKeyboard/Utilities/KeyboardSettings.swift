@@ -108,7 +108,23 @@ final class KeyboardSettings: ObservableObject {
     private(set) var resolvedKeyText: Color = ThemeSettings.default.resolvedKeyText
     private(set) var resolvedFunctionKeyBackground: Color = ThemeSettings.default.resolvedFunctionKeyBackground
 
+    /// 키 글자 · 키 모양도 같은 이유로 미리 풀어 둔다.
+    private var keyFontScale: CGFloat = 1
+    private var keyFontWeight: Font.Weight?
+    private(set) var usesGlassKeys = false
+
+    /// 키에 적히는 **글자**의 폰트. `size` · `weight` 는 그 자리의 원래 값 — 기본 설정이면 그대로 나온다.
+    /// 아이콘 · 롱프레스 힌트(크기 설정이 따로 있음) · 드래그 미리보기에는 쓰지 않는다.
+    func keyFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .system(size: size * keyFontScale, weight: keyFontWeight ?? weight)
+    }
+
     private func rebuildResolvedColors() {
+        keyFontScale = CGFloat(themeSettings.clampedKeyFontScale)
+        keyFontWeight = themeSettings.keyFontWeight.fontWeight
+        if #available(iOS 26.0, *) {
+            usesGlassKeys = themeSettings.liquidGlassKeysEnabled
+        }
         resolvedKeyBackground = themeSettings.resolvedKeyBackground
         resolvedKeyText = themeSettings.resolvedKeyText
         resolvedFunctionKeyBackground = themeSettings.resolvedFunctionKeyBackground
