@@ -143,7 +143,7 @@ struct AppearanceSettingsView: View {
             } header: {
                 Text("키보드 배경 · 키 모양")
             } footer: {
-                Text("배경을 낮추면 키 뒤가 투명해집니다.")
+                Text("진하기를 낮추면 키 뒤로 앱 화면이 흐리게 비칩니다. 실제 키보드에서 확인해 보세요.")
             }
 
             // Background Image

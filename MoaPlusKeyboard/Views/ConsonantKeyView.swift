@@ -437,7 +437,7 @@ func keySurface(_ color: Color, shadow: CGFloat = 0) -> some View {
     let shape = RoundedRectangle(cornerRadius: KeyboardMetrics.keyCornerRadius)
     if #available(iOS 26.0, *), KeyboardSettings.shared.usesGlassKeys {
         // 색을 옅게 입혀 테마 · 눌림 표시(반대쪽 키 색)와 글자 대비를 남긴다.
-        Color.clear.glassEffect(.regular.tint(color.opacity(0.5)), in: shape)
+        Color.clear.glassEffect(.regular.tint(color.opacity(0.75)), in: shape)
     } else {
         shape.fill(color)
             .shadow(color: .black.opacity(shadow > 0 ? 0.2 : 0), radius: shadow, y: shadow)
