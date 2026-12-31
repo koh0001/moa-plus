@@ -1871,6 +1871,7 @@ class KeyboardViewModel: ObservableObject {
     /// 조합 글자 `second` 가 확정될 때 그 앞 글자와 합쳐 겹받침 오타면 대신할 글자. 호스트 문맥이 없으면 nil.
     private func doubleFinalTypoFix(for second: String) -> String? {
         guard KeyboardSettings.shared.doubleFinalTypoFixEnabled, !lastComposingText.isEmpty,
+              delegate?.hostHasSelection() != true,   // 선택이 있으면 첫 삭제가 선택을 지운다
               let before = delegate?.textBeforeCursor(), before.hasSuffix(lastComposingText),
               let first = before.dropLast(lastComposingText.count).last else { return nil }
         return HangulConstants.doubleFinalTypos[String(first) + second]

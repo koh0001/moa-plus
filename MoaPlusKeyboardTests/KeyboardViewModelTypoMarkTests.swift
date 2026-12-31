@@ -85,6 +85,8 @@ final class DoubleFinalTypoTests: XCTestCase {
     private final class Host: KeyboardViewModelDelegate {
         var text = ""
         var hasContext = true
+        var selecting = false
+        func hostHasSelection() -> Bool { selecting }
         func insertText(_ string: String) { text.append(string) }
         func deleteBackward() { if !text.isEmpty { text.removeLast() } }
         func updateComposingText(from previous: String, to current: String) {
@@ -168,6 +170,11 @@ final class DoubleFinalTypoTests: XCTestCase {
 
     func test_noHostContext_unchanged() {
         host.hasContext = false
+        XCTAssertEqual(typed("모갓") { vm.inputSpace() }, "모갓 ")
+    }
+
+    func test_selection_unchanged() {
+        host.selecting = true
         XCTAssertEqual(typed("모갓") { vm.inputSpace() }, "모갓 ")
     }
 
