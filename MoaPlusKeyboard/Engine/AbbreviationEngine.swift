@@ -185,6 +185,11 @@ final class AbbreviationEngine {
 
     /// Process a composed Hangul syllable
     /// This should be called when a complete syllable is committed
+    /// 화면에서 마지막 글자를 다른 글자로 갈아끼울 때 버퍼에서도 뺀다. 되돌리기 상태는 건드리지 않는다.
+    func dropLastFromBuffer() {
+        if !buffer.isEmpty { buffer.removeLast() }
+    }
+
     func processComposedText(_ text: String) {
         guard isEnabled else { return }
         canRestoreLastExpansion = false

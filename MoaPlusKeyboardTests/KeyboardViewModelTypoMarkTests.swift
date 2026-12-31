@@ -79,3 +79,99 @@ final class KeyboardViewModelTypoMarkTests: XCTestCase {
         XCTAssertTrue(lines.isEmpty)
     }
 }
+
+/// 겹받침 오타 자동 교정 (설정, 기본 꺼짐).
+final class DoubleFinalTypoTests: XCTestCase {
+    private final class Host: KeyboardViewModelDelegate {
+        var text = ""
+        var hasContext = true
+        func insertText(_ string: String) { text.append(string) }
+        func deleteBackward() { if !text.isEmpty { text.removeLast() } }
+        func updateComposingText(from previous: String, to current: String) {
+            for _ in previous { deleteBackward() }
+            text.append(current)
+        }
+        func switchToNextKeyboard() {}
+        func triggerHapticFeedback() {}
+        func moveCursor(by offset: Int) {}
+        func textBeforeCursor() -> String? { hasContext ? text : nil }
+    }
+
+    private var vm: KeyboardViewModel!
+    private var host: Host!
+    private var savedEnabled = false
+
+    override func setUp() {
+        super.setUp()
+        savedEnabled = KeyboardSettings.shared.doubleFinalTypoFixEnabled
+        KeyboardSettings.shared.doubleFinalTypoFixEnabled = true
+        host = Host()
+        vm = KeyboardViewModel()
+        vm.delegate = host
+    }
+
+    override func tearDown() {
+        KeyboardSettings.shared.doubleFinalTypoFixEnabled = savedEnabled
+        vm = nil
+        host = nil
+        super.tearDown()
+    }
+
+    /// 완성 글자를 자소로 풀어 친다.
+    private func type(_ word: String) {
+        for character in word {
+            guard let (cho, jung, jong) = HangulConstants.decomposeSyllable(character) else { return XCTFail("\(character)") }
+            vm.inputConsonant(cho)
+            vm.inputVowel(jung)
+            if let final = Choseong.allCases.first(where: { Jongseong.from($0) == jong }) { vm.inputConsonant(final) }
+        }
+    }
+
+    private func typed(_ word: String, then finish: () -> Void) -> String {
+        host.text = ""
+        vm.resetComposer()
+        type(word)
+        finish()
+        return host.text
+    }
+
+    func test_allPairs_fixedOnSpace() {
+        for (wrong, right) in HangulConstants.doubleFinalTypos {
+            XCTAssertEqual(typed(wrong) { vm.inputSpace() }, right + " ", wrong)
+        }
+    }
+
+    func test_otherEndings() {
+        XCTAssertEqual(typed("모갓") { vm.inputReturn() }, "몫\n")
+        XCTAssertEqual(typed("모갓") { vm.inputSymbol(".") }, "몫.")
+        XCTAssertEqual(typed("모갓") { vm.inputNumber("1") }, "몫1")
+        XCTAssertEqual(typed("모갓") { vm.toggleSymbolMode() }, "몫")
+    }
+
+    func test_nextSyllable() {
+        XCTAssertEqual(typed("바록은") {}, "밝은")
+        // 다음 자음이 오타 받침과 먼저 겹받침이 됐다가 모음에서 갈라지는 경로 (ㄱ+ㅅ, ㅂ+ㅅ).
+        XCTAssertEqual(typed("바록스") {}, "밝스")
+        XCTAssertEqual(typed("너럽스") {}, "넓스")
+    }
+
+    func test_realWordsUntouched() {
+        for word in ["바로가", "기록", "파랗", "고릿적", "모가"] {
+            XCTAssertEqual(typed(word) { vm.inputSpace() }, word + " ", word)
+        }
+    }
+
+    func test_disabled_unchanged() {
+        KeyboardSettings.shared.doubleFinalTypoFixEnabled = false
+        XCTAssertEqual(typed("모갓") { vm.inputSpace() }, "모갓 ")
+    }
+
+    func test_noHostContext_unchanged() {
+        host.hasContext = false
+        XCTAssertEqual(typed("모갓") { vm.inputSpace() }, "모갓 ")
+    }
+
+    func test_cursorMove_doesNotRewrite() {
+        XCTAssertEqual(typed("모갓") { vm.moveCursor(by: -1) }, "모갓")
+    }
+}

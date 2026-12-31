@@ -243,6 +243,12 @@ enum SettingsCatalog {
             keywords: ["단어", "추천", "자동완성", "완성", "예측", "후보", "자동 완성"]
         ),
         SettingsEntry(
+            title: "겹받침 오타 자동 교정",
+            icon: "gearshape",
+            destination: .inputBehavior,
+            keywords: ["겹받침", "오타", "교정", "자동교정"]
+        ),
+        SettingsEntry(
             title: "괄호 자동 닫기 · 더블 스페이스 마침표",
             icon: "gearshape",
             destination: .inputBehavior,
