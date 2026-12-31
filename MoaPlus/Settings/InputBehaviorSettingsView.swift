@@ -27,6 +27,12 @@ struct InputBehaviorSettingsView: View {
             }
 
             Section {
+                Toggle("겹받침 오타 자동 교정", isOn: $settings.doubleFinalTypoFixEnabled)
+            } footer: {
+                Text("겹받침을 치다 손가락이 미끄러져 생기는 오타를 고칩니다(모갓 → 몫, 어밧 → 없, 바록 → 밝). 글자가 확정될 때 정해진 24가지만 바꿉니다. '하이록스'처럼 같은 글자가 든 낱말도 바뀔 수 있습니다.")
+            }
+
+            Section {
                 Toggle("단어 추천", isOn: $settings.wordSuggestionEnabled)
             } footer: {
                 Text("입력 중인 단어의 완성 후보를 키보드 위 줄에 보여 줍니다. 후보를 누르면 그 단어와 공백이 들어갑니다. 켜면 키보드가 후보 줄만큼 높아지며, 이메일·주소·숫자 입력란에서는 나타나지 않습니다.")

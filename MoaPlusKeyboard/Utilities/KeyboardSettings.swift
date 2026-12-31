@@ -57,6 +57,7 @@ final class KeyboardSettings: ObservableObject {
         static let cursorMoveBySpaceDragEnabled = "cursorMoveBySpaceDragEnabled"
         static let cursorRepeatSpeed = "cursorRepeatSpeed"
         static let periodOnDoubleSpace = "periodOnDoubleSpace"
+        static let doubleFinalTypoFix = "doubleFinalTypoFix"
         static let abbreviationEnabled = "abbreviationEnabled"
         static let systemTextReplacementEnabled = "systemTextReplacementEnabled"
         static let abbreviationUndoOnBackspace = "abbreviationUndoOnBackspace"
@@ -438,6 +439,10 @@ final class KeyboardSettings: ObservableObject {
     }
 
     /// Double-space inserts a period (iOS-style ". " shortcut, default ON)
+    @Published var doubleFinalTypoFixEnabled: Bool = false {
+        didSet { guard !isLoading else { return }; writePrimitive(doubleFinalTypoFixEnabled, forKey: Keys.doubleFinalTypoFix) }
+    }
+
     @Published var periodOnDoubleSpaceEnabled: Bool = true {
         didSet { guard !isLoading else { return }; writePrimitive(periodOnDoubleSpaceEnabled, forKey: Keys.periodOnDoubleSpace) }
     }
@@ -685,6 +690,7 @@ final class KeyboardSettings: ObservableObject {
         assign(\.wordDeleteDelay, defaults.object(forKey: Keys.wordDeleteDelay) as? Double ?? 1.5)
         assign(\.cursorMoveBySpaceDragEnabled, defaults.object(forKey: Keys.cursorMoveBySpaceDragEnabled) as? Bool ?? true)
         assign(\.cursorRepeatSpeed, defaults.object(forKey: Keys.cursorRepeatSpeed) as? Int ?? 1)
+        assign(\.doubleFinalTypoFixEnabled, defaults.object(forKey: Keys.doubleFinalTypoFix) as? Bool ?? false)
         assign(\.periodOnDoubleSpaceEnabled, defaults.object(forKey: Keys.periodOnDoubleSpace) as? Bool ?? true)
         assign(\.wordSuggestionEnabled, defaults.object(forKey: Keys.wordSuggestionEnabled) as? Bool ?? false)
         assign(\.englishAutoCapitalizeEnabled, defaults.object(forKey: Keys.englishAutoCapitalize) as? Bool ?? false)
@@ -871,6 +877,7 @@ final class KeyboardSettings: ObservableObject {
         wordDeleteDelay = 1.5
         cursorMoveBySpaceDragEnabled = true
         cursorRepeatSpeed = 1
+        doubleFinalTypoFixEnabled = false
         periodOnDoubleSpaceEnabled = true
         wordSuggestionEnabled = false
         englishAutoCapitalizeEnabled = false

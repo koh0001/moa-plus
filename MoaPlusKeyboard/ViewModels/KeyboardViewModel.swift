@@ -420,7 +420,7 @@ class KeyboardViewModel: ObservableObject {
         if previewMode { return }
         supersedeHeldGridKey()
         stopBackspaceRepeat()
-        commitCurrent()
+        commitCurrent(fixingTypo: true)
         symbolPage = 0   // 심볼 진입/이탈 시 항상 page 0 에서 시작
         keyboardMode = keyboardMode.toggleSymbol()
     }
@@ -437,7 +437,7 @@ class KeyboardViewModel: ObservableObject {
         if previewMode { return }
         supersedeHeldGridKey()
         stopBackspaceRepeat()
-        commitCurrent()
+        commitCurrent(fixingTypo: true)
         symbolPage = 0   // 심볼→문자 전환 시 페이지 상태 초기화
         keyboardMode = keyboardMode.toggleLetter()
         // Abbreviation engine applies in both Korean and English; reset the
@@ -822,7 +822,7 @@ class KeyboardViewModel: ObservableObject {
         typoMarkPending = false
         if previewMode { return }
         let resolved = shiftedSymbolIfNeeded(symbol)
-        commitCurrent()
+        commitCurrent(fixingTypo: true)
         // 추천 단어 뒤 자동 공백에 문장부호가 오면 공백을 거둔다 — "감사합니다 ." 방지.
         if let pending = pendingSuggestionSpace, [".", ",", "!", "?"].contains(resolved),
            delegate?.textBeforeCursor()?.hasSuffix(pending) == true {
@@ -843,7 +843,7 @@ class KeyboardViewModel: ObservableObject {
     func inputNumber(_ number: String) {
         typoMarkPending = false
         if previewMode { return }
-        commitCurrent()
+        commitCurrent(fixingTypo: true)
         if insertWithAutoBracket(number) {
             // Bracket pair inserted
         } else {
@@ -1002,7 +1002,7 @@ class KeyboardViewModel: ObservableObject {
         typoMarkPending = false
         if previewMode { return }
         // Commit composing text first (feeds abbreviation engine via commitCurrent)
-        commitCurrent()
+        commitCurrent(fixingTypo: true)
         // An abbreviation that just expanded already inserted its own trailing
         // space (`replacement + " "`). Snapshot that BEFORE processCharacter
         // clears the flag: otherwise this space would be read as the user's
@@ -1044,7 +1044,7 @@ class KeyboardViewModel: ObservableObject {
     func inputReturn() {
         typoMarkPending = false
         if previewMode { return }
-        commitCurrent()
+        commitCurrent(fixingTypo: true)
         abbreviationEngine.processCharacter("\n")
         if !abbreviationEngine.canRestoreLastExpansion {
             delegate?.insertText("\n")
@@ -1054,7 +1054,7 @@ class KeyboardViewModel: ObservableObject {
 
     func switchKeyboard() {
         stopBackspaceRepeat()
-        commitCurrent()
+        commitCurrent(fixingTypo: true)
         delegate?.switchToNextKeyboard()
     }
 
@@ -1063,7 +1063,7 @@ class KeyboardViewModel: ObservableObject {
     func dismissKeyboard() {
         typoMarkPending = false
         stopBackspaceRepeat()
-        commitCurrent()
+        commitCurrent(fixingTypo: true)
         delegate?.hideKeyboard()
     }
 
@@ -1819,13 +1819,21 @@ class KeyboardViewModel: ObservableObject {
         case .update:
             updateComposingText()
         case .commit, .commitAndUpdate, .commitAndCommit:
-            let committed = composer.flushCommittedText()
+            var committed = composer.flushCommittedText()
+            // 화면을 지우기 전에 판정해야 앞 글자를 읽을 수 있다.
+            let typoFix = doubleFinalTypoFix(for: committed)
 
             // 1. First, delete the composing text currently on screen
             for _ in lastComposingText {
                 delegate?.deleteBackward()
             }
             lastComposingText = ""
+
+            if let typoFix {
+                delegate?.deleteBackward()
+                abbreviationEngine.dropLastFromBuffer()
+                committed = typoFix
+            }
 
             // 2. Insert the committed text
             if !committed.isEmpty {
@@ -1860,7 +1868,24 @@ class KeyboardViewModel: ObservableObject {
         delegate?.updateComposingText(from: previous, to: composing)
     }
 
-    private func commitCurrent() {
+    /// 조합 글자 `second` 가 확정될 때 그 앞 글자와 합쳐 겹받침 오타면 대신할 글자. 호스트 문맥이 없으면 nil.
+    private func doubleFinalTypoFix(for second: String) -> String? {
+        guard KeyboardSettings.shared.doubleFinalTypoFixEnabled, !lastComposingText.isEmpty,
+              delegate?.hostHasSelection() != true,   // 선택이 있으면 첫 삭제가 선택을 지운다
+              let before = delegate?.textBeforeCursor(), before.hasSuffix(lastComposingText),
+              let first = before.dropLast(lastComposingText.count).last else { return nil }
+        return HangulConstants.doubleFinalTypos[String(first) + second]
+    }
+
+    /// - Parameter fixingTypo: 사용자가 글자를 끝낸 입력에서만 `true`. 커서 이동·후보 선택은
+    ///   화면을 고치지 않아야 하거나 지울 글자 수를 먼저 세어 두므로 `false`.
+    private func commitCurrent(fixingTypo: Bool = false) {
+        if fixingTypo, let typoFix = doubleFinalTypoFix(for: lastComposingText) {
+            for _ in 0...lastComposingText.count { delegate?.deleteBackward() }
+            delegate?.insertText(typoFix)
+            abbreviationEngine.dropLastFromBuffer()
+            lastComposingText = typoFix
+        }
         // The composing character is already on screen, so just reset state
         // without inserting it again.
         // Feed the current composing text to abbreviation engine before resetting.

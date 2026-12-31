@@ -80,3 +80,8 @@ enum State: Equatable {
   (한→하→빈). v2.0 이전 커밋 `089dfd0^` 의 동작 그대로. 컴포저 API 는
   `deleteBackward(wholeSyllable:)`, 뷰모델 `deleteBackward()` 가 설정을 읽어 넘긴다.
   **기본값을 바꾸지 말 것** — 순정 실측 정합 (`HangulComposerTests` / `KeyboardViewModelBackspaceUnitTests` 가드)
+
+## 겹받침 오타 교정 (설정, 기본 꺼짐)
+- `HangulConstants.doubleFinalTypos` 의 두 글자 조합만 고친다. 규칙으로 일반화하지 않는다('기록'·'파랗')
+- **글자가 확정될 때** 판정한다. '다음 입력이 자음' 으로 하면 `밝스`(ㅂ→ㅄ 뒤 분리)를 놓친다
+- `commitCurrent(fixingTypo:)` 는 사용자가 글자를 끝낸 입력만 `true` (`DoubleFinalTypoTests`)
