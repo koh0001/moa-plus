@@ -578,9 +578,11 @@ extension KeyboardViewController: KeyboardViewModelDelegate {
         dismissKeyboard()
     }
 
-    func triggerHapticFeedback() {
+    func triggerHapticFeedback() { triggerKeyFeedback(.key) }
+
+    func triggerKeyFeedback(_ key: ClickKey) {
         HapticManager.shared.playTap()
-        playClickSoundIfEnabled()
+        playClickSoundIfEnabled(key)
     }
 
     /// 레이어 전환 키: 햅틱만 레이어 전환 쪽으로 바꾸고 클릭 사운드는 다른 키와 같다 (이슈 #41).
@@ -596,13 +598,14 @@ extension KeyboardViewController: KeyboardViewModelDelegate {
 
     /// 커스텀음은 전체 접근이 켜져 있을 때만 — 꺼져 있으면 App Group 이 막혀 이 설정이 애초에
     /// 키보드에 오지 않고, 세션을 켤 근거도 없다. 그 밖에는 기본음(1104).
-    private func playClickSoundIfEnabled() {
+    private func playClickSoundIfEnabled(_ key: ClickKey = .key) {
         let settings = KeyboardSettings.shared
         guard settings.clickSoundEnabled else { return }
         ClickSoundPlayer.playKeyClick(
             custom: settings.customClickSoundEnabled && hasFullAccess ? settings.customClickSound : nil,
             volume: settings.clickSoundVolume,
-            headphonesUseMediaVolume: settings.customClickSoundHeadphonesUseMediaVolume)
+            headphonesUseMediaVolume: settings.customClickSoundHeadphonesUseMediaVolume,
+            key: key)
     }
 
     func moveCursor(by offset: Int) {

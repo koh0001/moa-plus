@@ -120,6 +120,7 @@ struct FunctionRowView: View {
                 ),
                 width: returnWidth,
                 height: height,
+                clickKey: .return,
                 action: onReturnPressed
             )
 
@@ -268,6 +269,7 @@ struct FunctionRowView: View {
                 ),
                 width: returnWidth,
                 height: height,
+                clickKey: .return,
                 action: onReturnPressed
             )
 
@@ -312,6 +314,7 @@ struct FunctionRowView: View {
                 ),
                 width: returnWidth,
                 height: height,
+                clickKey: .return,
                 action: onReturnPressed
             )
 
@@ -396,6 +399,7 @@ struct FunctionRowView: View {
                 ),
                 width: returnWidth,
                 height: height,
+                clickKey: .return,
                 action: onReturnPressed
             )
 
@@ -604,7 +608,7 @@ struct PunctuationSwipeKey: View {
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    if !isPressed { isPressed = true; keyPressFeedback() }
+                    if !isPressed { isPressed = true; keyPressFeedback(.key) }
                     if !didDrag {
                         let dx = value.translation.width
                         let dy = value.translation.height
@@ -635,7 +639,7 @@ struct PunctuationSwipeKey: View {
         )
         // 누르는 순간 햅틱·눌림 표시를 SwiftUI 인식 대기(하단 ~0.75초) 없이 — `EarlyTouch.swift`.
         .earlyPress(
-            onPress: { _ in if !isPressed { isPressed = true; keyPressFeedback() } },
+            onPress: { _ in if !isPressed { isPressed = true; keyPressFeedback(.key) } },
             isStillPressed: { isPressed },
             onUnhandledRelease: { isPressed = false; didDrag = false }
         )
@@ -844,7 +848,7 @@ struct SpaceKeyView: View {
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         TouchLatencyProbe.recordRecognition(label: "space")
-                        if !isPressed { isPressed = true; keyPressFeedback() }
+                        if !isPressed { isPressed = true; keyPressFeedback(.space) }
                         // When the cursor-by-drag toggle is off, never enter
                         // drag mode — small finger movements (≥ dragThreshold)
                         // would otherwise suppress the onTap fallback in
@@ -902,7 +906,7 @@ struct SpaceKeyView: View {
                     }
             )
             .earlyPress(
-                onPress: { _ in if !isPressed { isPressed = true; keyPressFeedback() } },
+                onPress: { _ in if !isPressed { isPressed = true; keyPressFeedback(.space) } },
                 isStillPressed: { isPressed },
                 onUnhandledRelease: {
                     // 스페이스를 넣지 않고 연속 이동만 멈춘다.
@@ -926,6 +930,7 @@ struct FunctionKeyView: View {
     let height: CGFloat
     /// 누르는 순간 어떤 피드백을 낼지. 한/영 · 123/한글 · #+=/123 만 `.layerSwitch`.
     var pressFeedback: KeyPressFeedbackKind = .tap
+    var clickKey: ClickKey = .key
     let action: () -> Void
 
     @State private var isPressed = false
@@ -936,7 +941,7 @@ struct FunctionKeyView: View {
         guard !isPressed else { return }
         isPressed = true
         Self.pressFeedbackAction(for: pressFeedback,
-                                 tap: keyPressFeedback,
+                                 tap: { keyPressFeedback(clickKey) },
                                  layerSwitch: layerSwitchPressFeedback)()
     }
 

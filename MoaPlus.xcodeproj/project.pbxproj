@@ -7,6 +7,22 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D0294DD3A46C49938D803EEF /* 01_blue_click in Resources */ = {isa = PBXBuildFile; fileRef = 77A4FC7A9BCC48DA852126EB /* 01_blue_click */; };
+		D835C5D31BA2467CA1A28D62 /* 02_creamy in Resources */ = {isa = PBXBuildFile; fileRef = 5485EC0377D247E0A2F2E880 /* 02_creamy */; };
+		8B9DDCE865F341DC957AACD0 /* 03_deep_thock in Resources */ = {isa = PBXBuildFile; fileRef = 304E602C894F4894B6D8799E /* 03_deep_thock */; };
+		B959E77514134257AD1DFB8F /* 04_pop in Resources */ = {isa = PBXBuildFile; fileRef = 19AE80E8027E4B43B4573DFE /* 04_pop */; };
+		4A7DE3CFAABE4168908D0B09 /* 05_soft in Resources */ = {isa = PBXBuildFile; fileRef = 675BF9709C0F4CEA9CF862E7 /* 05_soft */; };
+		902CB587DCFA4E0EA9F9892F /* 06_wood in Resources */ = {isa = PBXBuildFile; fileRef = CAC875051C18468DB230DCAF /* 06_wood */; };
+		896BE4404169489787F613AB /* 07_glass in Resources */ = {isa = PBXBuildFile; fileRef = A459F273A2C64E0B9BC78897 /* 07_glass */; };
+		CEA1B2A70E1F409889E2D2C1 /* 08_typewriter in Resources */ = {isa = PBXBuildFile; fileRef = 9D8E4D26C755432E9F195580 /* 08_typewriter */; };
+		ED0FF418368641B1834C6658 /* 01_blue_click in Resources */ = {isa = PBXBuildFile; fileRef = 77A4FC7A9BCC48DA852126EB /* 01_blue_click */; };
+		D07A0ECF3CC44D04928AC454 /* 02_creamy in Resources */ = {isa = PBXBuildFile; fileRef = 5485EC0377D247E0A2F2E880 /* 02_creamy */; };
+		56842FCA573E41D8807AFC89 /* 03_deep_thock in Resources */ = {isa = PBXBuildFile; fileRef = 304E602C894F4894B6D8799E /* 03_deep_thock */; };
+		FE1654A57AAF4E7C960F376B /* 04_pop in Resources */ = {isa = PBXBuildFile; fileRef = 19AE80E8027E4B43B4573DFE /* 04_pop */; };
+		6101B1FA9A344C2F9B5555A1 /* 05_soft in Resources */ = {isa = PBXBuildFile; fileRef = 675BF9709C0F4CEA9CF862E7 /* 05_soft */; };
+		B2D27B955EEF4F1FA5492DD0 /* 06_wood in Resources */ = {isa = PBXBuildFile; fileRef = CAC875051C18468DB230DCAF /* 06_wood */; };
+		84AC64704F634F15AE9608B0 /* 07_glass in Resources */ = {isa = PBXBuildFile; fileRef = A459F273A2C64E0B9BC78897 /* 07_glass */; };
+		7E072FB6BF6D4E289092DF3B /* 08_typewriter in Resources */ = {isa = PBXBuildFile; fileRef = 9D8E4D26C755432E9F195580 /* 08_typewriter */; };
 		00A43D1B2F2A349E005FF0AB /* MoaPlusKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 00A43D142F2A349E005FF0AB /* MoaPlusKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3ADB3CC52F7639B100822C03 /* CropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 3ADB3CC42F7639B100822C03 /* CropViewController */; };
 		3ADB3CC72F7639B100822C03 /* TOCropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 3ADB3CC62F7639B100822C03 /* TOCropViewController */; };
@@ -58,6 +74,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		77A4FC7A9BCC48DA852126EB /* 01_blue_click */ = {isa = PBXFileReference; lastKnownFileType = folder; path = 01_blue_click; sourceTree = "<group>"; };
+		5485EC0377D247E0A2F2E880 /* 02_creamy */ = {isa = PBXFileReference; lastKnownFileType = folder; path = 02_creamy; sourceTree = "<group>"; };
+		304E602C894F4894B6D8799E /* 03_deep_thock */ = {isa = PBXFileReference; lastKnownFileType = folder; path = 03_deep_thock; sourceTree = "<group>"; };
+		19AE80E8027E4B43B4573DFE /* 04_pop */ = {isa = PBXFileReference; lastKnownFileType = folder; path = 04_pop; sourceTree = "<group>"; };
+		675BF9709C0F4CEA9CF862E7 /* 05_soft */ = {isa = PBXFileReference; lastKnownFileType = folder; path = 05_soft; sourceTree = "<group>"; };
+		CAC875051C18468DB230DCAF /* 06_wood */ = {isa = PBXFileReference; lastKnownFileType = folder; path = 06_wood; sourceTree = "<group>"; };
+		A459F273A2C64E0B9BC78897 /* 07_glass */ = {isa = PBXFileReference; lastKnownFileType = folder; path = 07_glass; sourceTree = "<group>"; };
+		9D8E4D26C755432E9F195580 /* 08_typewriter */ = {isa = PBXFileReference; lastKnownFileType = folder; path = 08_typewriter; sourceTree = "<group>"; };
 		00A43CE42F2A2F8C005FF0AB /* MoaPlus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoaPlus.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		00A43CF32F2A2F8E005FF0AB /* MoaPlusTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MoaPlusTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00A43CFD2F2A2F8E005FF0AB /* MoaPlusUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MoaPlusUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -246,9 +270,25 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		DFF7D4D7C7B84DEB8C998CFF /* MoaKey_ASMR_SoundPack */ = {
+			isa = PBXGroup;
+			children = (
+				77A4FC7A9BCC48DA852126EB /* 01_blue_click */,
+				5485EC0377D247E0A2F2E880 /* 02_creamy */,
+				304E602C894F4894B6D8799E /* 03_deep_thock */,
+				19AE80E8027E4B43B4573DFE /* 04_pop */,
+				675BF9709C0F4CEA9CF862E7 /* 05_soft */,
+				CAC875051C18468DB230DCAF /* 06_wood */,
+				A459F273A2C64E0B9BC78897 /* 07_glass */,
+				9D8E4D26C755432E9F195580 /* 08_typewriter */,
+			);
+			path = resources/MoaKey_ASMR_SoundPack;
+			sourceTree = "<group>";
+		};
 		00A43CDB2F2A2F8C005FF0AB = {
 			isa = PBXGroup;
 			children = (
+				DFF7D4D7C7B84DEB8C998CFF /* MoaKey_ASMR_SoundPack */,
 				00A43CE62F2A2F8C005FF0AB /* MoaPlus */,
 				00A43CF62F2A2F8E005FF0AB /* MoaPlusTests */,
 				00A43D002F2A2F8E005FF0AB /* MoaPlusUITests */,
@@ -443,6 +483,14 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ED0FF418368641B1834C6658 /* 01_blue_click in Resources */,
+				D07A0ECF3CC44D04928AC454 /* 02_creamy in Resources */,
+				56842FCA573E41D8807AFC89 /* 03_deep_thock in Resources */,
+				FE1654A57AAF4E7C960F376B /* 04_pop in Resources */,
+				6101B1FA9A344C2F9B5555A1 /* 05_soft in Resources */,
+				B2D27B955EEF4F1FA5492DD0 /* 06_wood in Resources */,
+				84AC64704F634F15AE9608B0 /* 07_glass in Resources */,
+				7E072FB6BF6D4E289092DF3B /* 08_typewriter in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -464,6 +512,14 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D0294DD3A46C49938D803EEF /* 01_blue_click in Resources */,
+				D835C5D31BA2467CA1A28D62 /* 02_creamy in Resources */,
+				8B9DDCE865F341DC957AACD0 /* 03_deep_thock in Resources */,
+				B959E77514134257AD1DFB8F /* 04_pop in Resources */,
+				4A7DE3CFAABE4168908D0B09 /* 05_soft in Resources */,
+				902CB587DCFA4E0EA9F9892F /* 06_wood in Resources */,
+				896BE4404169489787F613AB /* 07_glass in Resources */,
+				CEA1B2A70E1F409889E2D2C1 /* 08_typewriter in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -669,7 +725,7 @@
 				CODE_SIGN_ENTITLEMENTS = MoaPlus/MoaPlus.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = Z5K743UCS4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -685,7 +741,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "kr.koh0001.moa-plus";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -711,7 +767,7 @@
 				CODE_SIGN_ENTITLEMENTS = MoaPlus/MoaPlus.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = Z5K743UCS4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -727,7 +783,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "kr.koh0001.moa-plus";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -750,11 +806,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = Z5K743UCS4;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "kr.koh0001.moa-plus-tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -772,11 +828,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = Z5K743UCS4;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "kr.koh0001.moa-plus-tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -793,10 +849,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = Z5K743UCS4;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "kr.koh0001.moa-plus-uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -813,10 +869,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = Z5K743UCS4;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "kr.koh0001.moa-plus-uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -834,7 +890,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MoaPlusKeyboard/MoaPlusKeyboard.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = Z5K743UCS4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MoaPlusKeyboard/Info.plist;
@@ -845,7 +901,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "kr.koh0001.moa-plus.keyboard";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -867,7 +923,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MoaPlusKeyboard/MoaPlusKeyboard.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = Z5K743UCS4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MoaPlusKeyboard/Info.plist;
@@ -878,7 +934,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "kr.koh0001.moa-plus.keyboard";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

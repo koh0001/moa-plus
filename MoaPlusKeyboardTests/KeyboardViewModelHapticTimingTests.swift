@@ -36,6 +36,18 @@ final class KeyboardViewModelHapticTimingTests: XCTestCase {
         XCTAssertEqual(delegate.hapticCount, 1, "입력 확정 시점에는 다시 울리지 않는다")
     }
 
+    func testClickKeys_followPressOrderWithoutReleaseDuplicates() {
+        viewModel.keyPressFeedback()
+        viewModel.keyPressFeedback(.space)
+        viewModel.inputSpace()
+        viewModel.keyPressFeedback(.return)
+        viewModel.inputReturn()
+        viewModel.beginBackspacePress()
+        viewModel.endBackspacePress()
+        XCTAssertEqual(delegate.keys, [.key, .space, .return, .delete])
+        XCTAssertEqual(delegate.hapticCount, 4)
+    }
+
     /// 획을 길게 그어도 진동은 누를 때 한 번뿐이다.
     func testGridKey_longSwipe_buzzesOnlyOnce() {
         viewModel.gestureStarted(row: 1, column: 3, at: CGPoint(x: 10, y: 10))
@@ -159,6 +171,8 @@ private final class HapticCountingDelegate: KeyboardViewModelDelegate {
     }
 
     func switchToNextKeyboard() {}
+    private(set) var keys: [ClickKey] = []
+    func triggerKeyFeedback(_ key: ClickKey) { keys.append(key); triggerHapticFeedback() }
     func triggerHapticFeedback() { hapticCount += 1 }
     func triggerLayerSwitchFeedback() { layerSwitchCount += 1 }
     func triggerLongPressFeedback() { longPressCount += 1 }

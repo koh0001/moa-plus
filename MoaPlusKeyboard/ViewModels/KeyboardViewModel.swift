@@ -984,7 +984,7 @@ class KeyboardViewModel: ObservableObject {
         // first so backspace acts at the current caret, not on stale state.
         freezeComposerIfCaretMoved()
         if abbreviationEngine.processBackspace() {
-            triggerHapticFeedback()
+            keyPressFeedback(.delete)
             return
         }
         let action = composer.deleteBackward(
@@ -994,7 +994,7 @@ class KeyboardViewModel: ObservableObject {
         } else {
             handleComposerAction(action)
         }
-        triggerHapticFeedback()
+        keyPressFeedback(.delete)
         scheduleAutoCapitalizationRefresh()
     }
 
@@ -1876,10 +1876,6 @@ class KeyboardViewModel: ObservableObject {
         delegate?.insertText(text)
     }
 
-    private func triggerHapticFeedback() {
-        delegate?.triggerHapticFeedback()
-    }
-
     /// 키를 **누르는 순간** 울리는 피드백 (이슈 #23).
     ///
     /// 모아+ 는 긋기 키보드라 손가락이 붙어 있는 시간이 길다. 입력이 확정되는 시점
@@ -1889,9 +1885,9 @@ class KeyboardViewModel: ObservableObject {
     ///
     /// 백스페이스는 예외적으로 `deleteBackward()` 안에 남겨 뒀다 — 누른 즉시 한 번
     /// 지우고 자동 반복으로 이어지는 구조라, 반복 틱마다 울려야 하기 때문이다.
-    func keyPressFeedback() {
+    func keyPressFeedback(_ key: ClickKey = .key) {
         if previewMode { return }
-        triggerHapticFeedback()
+        delegate?.triggerKeyFeedback(key)
     }
 
     /// 레이어 전환 키(한/영 · 123/한글 · 심볼 페이지 #+=/123)를 **누르는 순간**의 피드백 (이슈 #41).
@@ -1983,6 +1979,7 @@ protocol KeyboardViewModelDelegate: AnyObject {
     func hideKeyboard()
     /// 키를 누른 순간의 탭 피드백(탭 햅틱 + 클릭 사운드).
     func triggerHapticFeedback()
+    func triggerKeyFeedback(_ key: ClickKey)
     /// 레이어 전환 키를 누른 순간 — 탭 햅틱 대신 레이어 전환 햅틱 + 클릭 사운드 (이슈 #41).
     /// 프로토콜 요구사항으로 둬야 컨트롤러 구현이 동적으로 불린다(확장 기본값만 있으면 정적 디스패치로
     /// 기본값이 불린다). 기본값은 아무것도 하지 않는다 — 테스트 스텁·호스트 앱 미리보기용.
@@ -2020,6 +2017,7 @@ protocol KeyboardViewModelDelegate: AnyObject {
 }
 
 extension KeyboardViewModelDelegate {
+    func triggerKeyFeedback(_ key: ClickKey) { triggerHapticFeedback() }
     func hostHasSelection() -> Bool { false }
     func hideKeyboard() {}
     func triggerLayerSwitchFeedback() {}

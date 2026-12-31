@@ -296,4 +296,31 @@ final class SettingsDiscoveryUITests: XCTestCase {
                       "행 레이블과 화면 제목이 어긋난다 — ‘반응’ 으로 되돌아갔는지 확인할 것")
         shot(app, "9-소리 · 진동 화면")
     }
+
+    @MainActor
+    func testASMRSelection() throws {
+        let app = openSettings()
+        app.swipeUp()
+        tap(app, "소리 · 진동")
+        let enabled = app.switches["키 클릭 사운드"].firstMatch
+        XCTAssertTrue(enabled.waitForExistence(timeout: 5))
+        let wasOff = enabled.value as? String == "0"
+        if wasOff { enabled.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap() }
+        let picker = app.segmentedControls.containing(.button, identifier: "커스텀음").firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        let wasDefault = picker.buttons["기본음"].isSelected
+        picker.buttons["커스텀음"].tap()
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "청축 Clicky"))
+        let clicky = rows.firstMatch
+        XCTAssertTrue(clicky.waitForExistence(timeout: 5))
+        clicky.tap()
+        XCTAssertTrue(clicky.isSelected)
+        let creamy = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "크리미 Creamy")).firstMatch
+        creamy.tap()
+        XCTAssertTrue(creamy.isSelected)
+        XCTAssertFalse(clicky.isSelected)
+        shot(app, "ASMR 타건음 선택")
+        if wasDefault { picker.buttons["기본음"].tap() }
+        if wasOff { enabled.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap() }
+    }
 }

@@ -160,7 +160,7 @@ struct KeyboardView: View {
         // 기능행 키들이 누르는 순간 울릴 수 있게 주입 (이슈 #23).
         // 그리드 키와 슬롯B 는 `gestureStarted` / `slotBVowelGestureStarted` 가
         // 이미 터치 다운에서 불리므로 ViewModel 쪽에서 처리한다.
-        .environment(\.keyPressFeedback) { viewModel.keyPressFeedback() }
+        .environment(\.keyPressFeedback) { viewModel.keyPressFeedback($0) }
         // 레이어 전환 키(한/영 · 123/한글 · #+=/123)는 탭 대신 레이어 전환 햅틱 (이슈 #41).
         // 이 주입을 빠뜨리면 기본값(no-op)이 실려 그 키들이 조용해진다.
         .environment(\.layerSwitchPressFeedback) { viewModel.layerSwitchPressFeedback() }
@@ -541,7 +541,7 @@ struct KeyboardBackgroundImageView: View {
 /// 20곳이 넘어 인자로 넘기면 한두 곳을 빠뜨리기 쉽다. 환경 값으로 한 번만 주입한다.
 /// 기본값은 no-op 이라 미리보기·테스트는 영향을 받지 않는다.
 private struct KeyPressFeedbackKey: EnvironmentKey {
-    static let defaultValue: () -> Void = {}
+    static let defaultValue: (ClickKey) -> Void = { _ in }
 }
 
 /// 레이어 전환 키의 누름 피드백 (이슈 #41). `keyPressFeedback` 과 같은 시점(누르는 순간, 키 하나에
@@ -559,7 +559,7 @@ enum KeyPressFeedbackKind {
 }
 
 extension EnvironmentValues {
-    var keyPressFeedback: () -> Void {
+    var keyPressFeedback: (ClickKey) -> Void {
         get { self[KeyPressFeedbackKey.self] }
         set { self[KeyPressFeedbackKey.self] = newValue }
     }
