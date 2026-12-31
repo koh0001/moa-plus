@@ -2,19 +2,39 @@
 import AVFAudio
 import AudioToolbox
 
-/// 커스텀 클릭음 종류. 소리는 `scripts/make_click_sounds.py` 가 합성한다(녹음 샘플 없음).
-/// raw value 는 저장값이자 파일 이름(`click_<raw>.caf`)이다 — 바꾸면 기존 사용자의 선택이 기본으로 돌아간다.
-/// 실제 제품 이름은 쓰지 않는다(무접점 = 그런 계열의 느낌).
+/// raw value는 App Group 저장값이다. 기존 5종은 click_<raw>.caf, ASMR은 키별 WAV를 쓴다.
 enum CustomClickSound: String, CaseIterable {
     case clicky
     case linear
     case capacitive
     case laptop
     case typewriter
+    case asmrClicky
+    case asmrCreamy
+    case asmrDeepThock
+    case asmrPoppy
+    case asmrSoft
+    case asmrWood
+    case asmrGlass
+    case asmrTypewriter
 
     static let defaultSound: CustomClickSound = .clicky
 
     var fileName: String { "click_\(rawValue)" }
+
+    var packFolder: String? {
+        switch self {
+        case .clicky, .linear, .capacitive, .laptop, .typewriter: return nil
+        case .asmrClicky:     return "01_blue_click"
+        case .asmrCreamy:     return "02_creamy"
+        case .asmrDeepThock:  return "03_deep_thock"
+        case .asmrPoppy:      return "04_pop"
+        case .asmrSoft:       return "05_soft"
+        case .asmrWood:       return "06_wood"
+        case .asmrGlass:      return "07_glass"
+        case .asmrTypewriter: return "08_typewriter"
+        }
+    }
 
     var displayName: String {
         switch self {
@@ -23,6 +43,14 @@ enum CustomClickSound: String, CaseIterable {
         case .capacitive: return "무접점"
         case .laptop:     return "노트북"
         case .typewriter: return "타자기"
+        case .asmrClicky:     return "청축 Clicky"
+        case .asmrCreamy:     return "크리미 Creamy"
+        case .asmrDeepThock:  return "딥 토크 Deep Thock"
+        case .asmrPoppy:      return "팝 Poppy"
+        case .asmrSoft:       return "저소음 Soft"
+        case .asmrWood:       return "우드 Wood"
+        case .asmrGlass:      return "유리 Glass"
+        case .asmrTypewriter: return "타자기 Typewriter"
         }
     }
 
@@ -33,7 +61,32 @@ enum CustomClickSound: String, CaseIterable {
         case .capacitive: return "묵직한 도각"
         case .laptop:     return "짧고 가벼운 톡"
         case .typewriter: return "금속성 탁, 잔향"
+        case .asmrClicky:     return "선명하게 찰칵찰칵"
+        case .asmrCreamy:     return "부드럽고 쫀득한 소리"
+        case .asmrDeepThock:  return "묵직하게 도각도각"
+        case .asmrPoppy:      return "경쾌하게 팡팡"
+        case .asmrSoft:       return "조용하고 부드러운 타건음"
+        case .asmrWood:       return "마른 나무를 톡톡"
+        case .asmrGlass:      return "맑고 짧은 유리 울림"
+        case .asmrTypewriter: return "두 번에 걸쳐 철컥"
         }
+    }
+}
+
+enum ClickKey: String, CaseIterable {
+    case key, space, delete, `return`
+
+    var count: Int { self == .key ? 8 : 3 }
+}
+
+/// 키 종류별로 순환해 같은 샘플이 연속 재생되지 않게 한다.
+struct ClickRotation {
+    private var next: [ClickKey: Int] = [:]
+
+    mutating func take(_ key: ClickKey, count: Int) -> Int {
+        let index = next[key, default: 0] % count
+        next[key] = (index + 1) % count
+        return index
     }
 }
 
@@ -51,12 +104,12 @@ enum CustomClickSound: String, CaseIterable {
 final class ClickSoundPlayer {
     static let shared = ClickSoundPlayer()
 
-    private var players: [AVAudioPlayer] = []
+    private var players: [ClickKey: [AVAudioPlayer]] = [:]
     private var loadedSound: CustomClickSound?
-    private var next = 0
+    private var rotation = ClickRotation()
     private var isReady = false
-    private var systemSound: (id: SystemSoundID, sound: CustomClickSound, percent: Int)?
-    private var scaledFile: URL?
+    private var systemSound: (ids: [ClickKey: [SystemSoundID]], sound: CustomClickSound, percent: Int)?
+    private var scaledFiles: [URL] = []
     private var routeOutputs: [AVAudioSession.Port] = []
     private var headphonesUseMediaVolume = false
     private var usesSystemSound: Bool {
@@ -84,8 +137,8 @@ final class ClickSoundPlayer {
 
     /// 키 하나의 클릭. `custom` 이 nil 이면 기본음. 커스텀음이 실패하면(파일·세션) 기본음으로 대신한다.
     /// 앱 설정 화면 미리듣기와 키보드가 같이 쓴다.
-    static func playKeyClick(custom: CustomClickSound?, volume: Double, headphonesUseMediaVolume: Bool) {
-        if let custom, shared.play(custom, volume: volume, headphonesUseMediaVolume: headphonesUseMediaVolume) { return }
+    static func playKeyClick(custom: CustomClickSound?, volume: Double, headphonesUseMediaVolume: Bool, key: ClickKey = .key) {
+        if let custom, shared.play(custom, volume: volume, headphonesUseMediaVolume: headphonesUseMediaVolume, key: key) { return }
         AudioServicesPlaySystemSound(KeyboardMetrics.clickSoundID)
     }
 
@@ -106,17 +159,17 @@ final class ClickSoundPlayer {
     /// 지금 경로의 소리를 미리 준비한다. 소리는 내지 않는다 — 예전에 키보드가 뜰 때마다
     /// 무조건 클릭하던 예열을 걷어낸 이유(`KeyboardViewController.viewDidLoad`).
     @discardableResult
-    func prepare(_ sound: CustomClickSound, volume: Double, headphonesUseMediaVolume: Bool) -> Bool {
+    func prepare(_ sound: CustomClickSound, volume: Double, headphonesUseMediaVolume: Bool, preview: Bool = false) -> Bool {
         failedSincePrepare = false
         self.headphonesUseMediaVolume = headphonesUseMediaVolume
         refreshRoute()
-        return usesSystemSound ? loadSystemSound(sound, volume: volume) : activate(sound)
+        return usesSystemSound ? loadSystemSound(sound, volume: volume, preview: preview) : activate(sound)
     }
 
     /// 실패하면 false — 호출부가 기본음을 낸다.
-    func play(_ sound: CustomClickSound, volume: Double, headphonesUseMediaVolume: Bool) -> Bool {
+    func play(_ sound: CustomClickSound, volume: Double, headphonesUseMediaVolume: Bool, key: ClickKey = .key) -> Bool {
         self.headphonesUseMediaVolume = headphonesUseMediaVolume
-        return usesSystemSound ? playSystemSound(sound, volume: volume) : playPlayer(sound, volume: volume)
+        return usesSystemSound ? playSystemSound(sound, volume: volume, key: key) : playPlayer(sound, volume: volume, key: key)
     }
 
     private func refreshRoute() {
@@ -125,10 +178,11 @@ final class ClickSoundPlayer {
 
     // MARK: 내장 스피커 — AVAudioPlayer
 
-    private func playPlayer(_ sound: CustomClickSound, volume: Double) -> Bool {
+    private func playPlayer(_ sound: CustomClickSound, volume: Double, key: ClickKey) -> Bool {
         guard (isReady && loadedSound == sound) || (!failedSincePrepare && activate(sound)) else { return false }
-        let player = players[next]
-        next = (next + 1) % players.count
+        let kind: ClickKey = sound.packFolder == nil ? .key : key
+        guard let pool = players[kind], !pool.isEmpty else { return false }
+        let player = pool[rotation.take(kind, count: pool.count)]
         player.volume = KeyboardMetrics.clickSoundAmplitude(volume) * Self.mediaVolumeGain(outputVolume: outputVolume)
         player.currentTime = 0
         if player.play() { return true }
@@ -152,15 +206,20 @@ final class ClickSoundPlayer {
             // 켜기 전 값은 믿을 수 없고 KVO 는 바뀔 때만 온다 — 켠 직후 다시 읽는다.
             outputVolume = session.outputVolume
             if loadedSound != sound || players.isEmpty {
-                guard let url = Bundle.main.url(forResource: sound.fileName, withExtension: "caf") else {
-                    throw CocoaError(.fileNoSuchFile)
+                // 기존 단일 음원은 연타용 3개, ASMR은 선택한 팩의 각 변형을 한 번씩 준비한다.
+                players.removeAll()
+                loadedSound = nil
+                for kind in sound.packFolder == nil ? [ClickKey.key] : ClickKey.allCases {
+                    let count = sound.packFolder == nil ? 3 : kind.count
+                    players[kind] = try (0..<count).map { index in
+                        let url = try Self.fileURL(for: sound, percent: 100, key: kind, index: index)
+                        return try AVAudioPlayer(contentsOf: url)
+                    }
                 }
-                // 연타·두 엄지 롤오버에서 앞 클릭을 끊지 않도록 돌려 쓴다.
-                players = try (0..<3).map { _ in try AVAudioPlayer(contentsOf: url) }
                 loadedSound = sound
-                next = 0
+                rotation = ClickRotation()
             }
-            players.forEach { $0.prepareToPlay() }
+            for pool in players.values { pool.forEach { $0.prepareToPlay() } }
             isReady = true
         } catch {
             failedSincePrepare = true
@@ -170,29 +229,44 @@ final class ClickSoundPlayer {
 
     // MARK: 이어폰 등 — 시스템 사운드
 
-    private func playSystemSound(_ sound: CustomClickSound, volume: Double) -> Bool {
+    private func playSystemSound(_ sound: CustomClickSound, volume: Double, key: ClickKey) -> Bool {
         let percent = Self.percent(volume)
         let isLoaded = systemSound?.sound == sound && systemSound?.percent == percent
         guard isLoaded || (!failedSincePrepare && loadSystemSound(sound, volume: volume)),
-              let id = systemSound?.id else { return false }
-        AudioServicesPlaySystemSound(id)
+              let ids = systemSound?.ids[sound.packFolder == nil ? .key : key], !ids.isEmpty else { return false }
+        AudioServicesPlaySystemSound(ids[rotation.take(key, count: ids.count)])
         return true
     }
 
-    private func loadSystemSound(_ sound: CustomClickSound, volume: Double) -> Bool {
+    private func loadSystemSound(_ sound: CustomClickSound, volume: Double, preview: Bool = false) -> Bool {
         let percent = Self.percent(volume)
-        if systemSound?.sound == sound, systemSound?.percent == percent { return true }
+        // 설정의 음량 슬라이더를 움직일 때마다 17개를 변환하지 않는다.
+        let single = preview || sound.packFolder == nil
+        if systemSound?.sound == sound, systemSound?.percent == percent,
+           single || systemSound?.ids[.space] != nil { return true }
+        var ids: [ClickKey: [SystemSoundID]] = [:]
+        var files: [URL] = []
         do {
-            let url = try Self.fileURL(for: sound, percent: percent)
-            var newID: SystemSoundID = 0
-            let status = AudioServicesCreateSystemSoundID(url as CFURL, &newID)
-            guard status == noErr else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
-            if let old = systemSound { AudioServicesDisposeSystemSoundID(old.id) }
-            if let old = scaledFile, old != url { try? FileManager.default.removeItem(at: old) }
-            systemSound = (newID, sound, percent)
-            scaledFile = percent == 100 ? nil : url
+            for kind in single ? [ClickKey.key] : ClickKey.allCases {
+                for index in 0..<(single ? 1 : kind.count) {
+                    let url = try Self.fileURL(for: sound, percent: percent, key: kind, index: index)
+                    if percent < 100 { files.append(url) }
+                    var id: SystemSoundID = 0
+                    let status = AudioServicesCreateSystemSoundID(url as CFURL, &id)
+                    guard status == noErr else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
+                    ids[kind, default: []].append(id)
+                }
+            }
+            if let old = systemSound {
+                for pool in old.ids.values { for id in pool { AudioServicesDisposeSystemSoundID(id) } }
+            }
+            for url in scaledFiles where !files.contains(url) { try? FileManager.default.removeItem(at: url) }
+            systemSound = (ids, sound, percent)
+            scaledFiles = files
             return true
         } catch {
+            for pool in ids.values { for id in pool { AudioServicesDisposeSystemSoundID(id) } }
+            for url in files { try? FileManager.default.removeItem(at: url) }
             failedSincePrepare = true
             return false
         }
@@ -203,8 +277,11 @@ final class ClickSoundPlayer {
     }
 
     /// 그 음량의 소리 파일. 100% 는 번들 파일, 그 밖에는 샘플에 음량을 곱한 임시 파일.
-    static func fileURL(for sound: CustomClickSound, percent: Int) throws -> URL {
-        guard let source = Bundle.main.url(forResource: sound.fileName, withExtension: "caf") else {
+    static func fileURL(for sound: CustomClickSound, percent: Int, key: ClickKey = .key, index: Int = 0) throws -> URL {
+        let folder = sound.packFolder
+        let name = folder == nil ? sound.fileName : String(format: "%@_%02d", key.rawValue, index + 1)
+        guard let source = Bundle.main.url(forResource: name, withExtension: folder == nil ? "caf" : "wav",
+                                           subdirectory: folder) else {
             throw CocoaError(.fileNoSuchFile)
         }
         guard percent < 100 else { return source }
@@ -218,7 +295,7 @@ final class ClickSoundPlayer {
             guard let samples = buffer.floatChannelData?[channel] else { throw CocoaError(.fileReadCorruptFile) }
             for i in 0..<Int(buffer.frameLength) { samples[i] *= gain }
         }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(sound.fileName)_\(percent).caf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(folder ?? "classic")_\(name)_\(percent).caf")
         try? FileManager.default.removeItem(at: url)
         // 블록 안에서만 살려 둔다 — AVAudioFile 이 해제돼야 파일이 닫힌다.
         try {

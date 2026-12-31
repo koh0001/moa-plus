@@ -54,6 +54,7 @@ final class LayerSwitchHapticWiringTests: XCTestCase {
                                 file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertEqual(view.activeBodyKind, kind, "\(label): 기대와 다른 바디", file: file, line: line)
         let keys = functionKeys(in: view)
+        XCTAssertEqual(keys.filter { $0.clickKey == .return }.count, 1, file: file, line: line)
         XCTAssertEqual(keys.filter { $0.pressFeedback == .layerSwitch }.count, layerKeys,
                        "\(label): 레이어 전환 햅틱을 내는 키 수", file: file, line: line)
         XCTAssertEqual(keys.filter { $0.pressFeedback == .tap }.count, tapKeys,
@@ -116,17 +117,19 @@ final class LayerSwitchHapticWiringTests: XCTestCase {
         vm.delegate = spy
         let view = KeyboardView(viewModel: vm, gestureState: vm.gestureState, popupState: vm.popupState)
 
-        let writers = environmentClosures(in: view.body)
+        let writers = environmentClosures(in: view.body, type: (() -> Void).self)
+        let taps = environmentClosures(in: view.body, type: ((ClickKey) -> Void).self)
         let layer = try XCTUnwrap(writers.first { $0.keyPath == \EnvironmentValues.layerSwitchPressFeedback },
                                   "KeyboardView 가 layerSwitchPressFeedback 을 주입하지 않는다")
-        let tap = try XCTUnwrap(writers.first { $0.keyPath == \EnvironmentValues.keyPressFeedback },
+        let tap = try XCTUnwrap(taps.first { $0.keyPath == \EnvironmentValues.keyPressFeedback },
                                 "KeyboardView 가 keyPressFeedback 을 주입하지 않는다")
 
         layer.value()
         XCTAssertEqual(spy.layerSwitchCount, 1, "레이어 키 누름이 레이어 전환 햅틱으로 가야 한다")
         XCTAssertEqual(spy.hapticCount, 0, "레이어 키 누름이 탭 햅틱까지 울렸다")
 
-        tap.value()
+        tap.value(.space)
+        XCTAssertEqual(spy.lastKey, .space)
         XCTAssertEqual(spy.hapticCount, 1)
         XCTAssertEqual(spy.layerSwitchCount, 1)
     }
@@ -144,21 +147,21 @@ final class LayerSwitchHapticWiringTests: XCTestCase {
         }
     }
 
-    private typealias Writer = (keyPath: WritableKeyPath<EnvironmentValues, () -> Void>, value: () -> Void)
+    private typealias Writer<T> = (keyPath: WritableKeyPath<EnvironmentValues, T>, value: T)
 
     /// `.environment(\.x, value)` 가 만든 수정자(`keyPath` + `value` 를 가진 노드) 중 값이 클로저인 것.
-    private func environmentClosures(in value: Any, depth: Int = 0) -> [Writer] {
+    private func environmentClosures<T>(in value: Any, type: T.Type, depth: Int = 0) -> [Writer<T>] {
         let mirror = Mirror(reflecting: value)
-        var found: [Writer] = []
+        var found: [Writer<T>] = []
         let children = Dictionary(mirror.children.compactMap { child in child.label.map { ($0, child.value) } },
                                   uniquingKeysWith: { first, _ in first })
-        if let keyPath = children["keyPath"] as? WritableKeyPath<EnvironmentValues, () -> Void>,
-           let closure = children["value"] as? () -> Void {
+        if let keyPath = children["keyPath"] as? WritableKeyPath<EnvironmentValues, T>,
+           let closure = children["value"] as? T {
             found.append((keyPath, closure))
         }
         guard depth < 64 else { return found }
         for child in mirror.children {
-            found += environmentClosures(in: child.value, depth: depth + 1)
+            found += environmentClosures(in: child.value, type: type, depth: depth + 1)
         }
         return found
     }
@@ -173,6 +176,8 @@ private final class FeedbackCountingDelegate: KeyboardViewModelDelegate {
     func deleteBackward() {}
     func updateComposingText(from previous: String, to current: String) {}
     func switchToNextKeyboard() {}
+    private(set) var lastKey: ClickKey?
+    func triggerKeyFeedback(_ key: ClickKey) { lastKey = key; triggerHapticFeedback() }
     func triggerHapticFeedback() { hapticCount += 1 }
     func triggerLayerSwitchFeedback() { layerSwitchCount += 1 }
     func triggerLongPressFeedback() {}

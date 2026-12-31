@@ -16,26 +16,6 @@ struct FeedbackSettingsView: View {
                     .pickerStyle(.segmented)
 
                     if settings.customClickSoundEnabled {
-                        // 행을 누르면 고르고 바로 들려준다 — 이미 고른 소리를 다시 누르면 다시 듣기.
-                        ForEach(CustomClickSound.allCases, id: \.self) { sound in
-                            Button {
-                                settings.customClickSound = sound
-                                playPreview()
-                            } label: {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(sound.displayName).foregroundColor(.primary)
-                                        Text(sound.detail).font(.caption).foregroundColor(.secondary)
-                                    }
-                                    Spacer()
-                                    if settings.customClickSound == sound {
-                                        Image(systemName: "checkmark").foregroundColor(.accentColor)
-                                    }
-                                }
-                            }
-                            .accessibilityAddTraits(settings.customClickSound == sound ? .isSelected : [])
-                        }
-
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text("음량")
@@ -67,6 +47,20 @@ struct FeedbackSettingsView: View {
             .onChange(of: settings.customClickSoundEnabled) { playPreview() }
             .onChange(of: settings.clickSoundVolume) { playPreview() }
             .onChange(of: settings.customClickSoundHeadphonesUseMediaVolume) { playPreview() }
+
+            if settings.clickSoundEnabled && settings.customClickSoundEnabled {
+                Section {
+                    soundRows(CustomClickSound.allCases.filter { $0.packFolder != nil })
+                } header: {
+                    Text("ASMR 타건음")
+                } footer: {
+                    Text("소리 이름을 누르면 미리 들을 수 있습니다. 스페이스, 삭제, 엔터는 각각 다른 소리가 납니다.")
+                }
+
+                Section("클래식") {
+                    soundRows(CustomClickSound.allCases.filter { $0.packFolder == nil })
+                }
+            }
 
             Section {
                 Toggle("햅틱 반응", isOn: $settings.themeSettings.hapticEnabled)
@@ -125,12 +119,34 @@ struct FeedbackSettingsView: View {
         .navigationTitle("소리 · 진동")
     }
 
+    private func soundRows(_ sounds: [CustomClickSound]) -> some View {
+        // 행을 누르면 고르고 바로 들려준다 — 이미 고른 소리를 다시 누르면 다시 듣기.
+        ForEach(sounds, id: \.self) { sound in
+            Button {
+                settings.customClickSound = sound
+                playPreview()
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(sound.displayName).foregroundColor(.primary)
+                        Text(sound.detail).font(.caption).foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    if settings.customClickSound == sound {
+                        Image(systemName: "checkmark").foregroundColor(.accentColor)
+                    }
+                }
+            }
+            .accessibilityAddTraits(settings.customClickSound == sound ? .isSelected : [])
+        }
+    }
+
     /// 키보드와 같은 경로로 한 번 들려준다. 앱은 전체 접근과 무관하므로 고른 종류 그대로 낸다.
     private func playPreview() {
         // 앱에는 키보드의 viewWillAppear 같은 재준비 시점이 없다 — 한 번 실패해도 다음 미리듣기에서 다시 시도한다.
         let custom = settings.customClickSoundEnabled ? settings.customClickSound : nil
         let headphones = settings.customClickSoundHeadphonesUseMediaVolume
-        if let custom { ClickSoundPlayer.shared.prepare(custom, volume: settings.clickSoundVolume, headphonesUseMediaVolume: headphones) }
+        if let custom { ClickSoundPlayer.shared.prepare(custom, volume: settings.clickSoundVolume, headphonesUseMediaVolume: headphones, preview: true) }
         ClickSoundPlayer.playKeyClick(custom: custom, volume: settings.clickSoundVolume, headphonesUseMediaVolume: headphones)
     }
 }

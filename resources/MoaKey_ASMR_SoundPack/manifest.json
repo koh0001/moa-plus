@@ -1,0 +1,856 @@
+{
+  "format": "PCM signed 16-bit, mono, 44100 Hz",
+  "origin": "Original procedural synthesis; no third-party recordings, game audio, or music used. Prototype, not a recorded switch.",
+  "styles": [
+    {
+      "id": "01_blue_click",
+      "label": "청축 Clicky"
+    },
+    {
+      "id": "02_creamy",
+      "label": "크리미 Creamy"
+    },
+    {
+      "id": "03_deep_thock",
+      "label": "딥 토크 Deep Thock"
+    },
+    {
+      "id": "04_pop",
+      "label": "팝 Poppy"
+    },
+    {
+      "id": "05_soft",
+      "label": "저소음 Soft"
+    },
+    {
+      "id": "06_wood",
+      "label": "우드 Wood"
+    },
+    {
+      "id": "07_glass",
+      "label": "유리 Glass"
+    },
+    {
+      "id": "08_typewriter",
+      "label": "타자기 Typewriter"
+    }
+  ],
+  "assets": [
+    {
+      "file": "01_blue_click/key_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/key_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/key_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/key_04.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/key_05.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/key_06.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/key_07.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/key_08.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/space_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/space_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/space_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/delete_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/delete_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/delete_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/return_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/return_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "01_blue_click/return_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/key_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/key_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/key_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/key_04.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/key_05.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/key_06.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/key_07.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/key_08.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/space_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/space_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/space_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/delete_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/delete_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/delete_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/return_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/return_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "02_creamy/return_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/key_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/key_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/key_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/key_04.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/key_05.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/key_06.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/key_07.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/key_08.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/space_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/space_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/space_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/delete_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/delete_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/delete_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/return_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/return_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "03_deep_thock/return_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/key_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/key_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/key_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/key_04.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/key_05.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/key_06.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/key_07.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/key_08.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/space_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/space_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/space_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/delete_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/delete_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/delete_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/return_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/return_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "04_pop/return_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/key_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/key_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/key_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/key_04.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/key_05.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/key_06.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/key_07.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/key_08.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/space_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/space_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/space_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/delete_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/delete_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/delete_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/return_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/return_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "05_soft/return_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/key_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/key_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/key_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/key_04.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/key_05.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/key_06.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/key_07.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/key_08.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/space_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/space_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/space_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/delete_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/delete_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/delete_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/return_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/return_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "06_wood/return_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/key_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/key_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/key_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/key_04.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/key_05.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/key_06.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/key_07.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/key_08.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/space_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/space_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/space_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/delete_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/delete_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/delete_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/return_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/return_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "07_glass/return_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/key_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/key_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/key_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/key_04.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/key_05.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/key_06.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/key_07.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/key_08.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/space_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/space_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/space_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/delete_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/delete_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/delete_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/return_01.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/return_02.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    },
+    {
+      "file": "08_typewriter/return_03.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "duration_ms": 110
+    }
+  ]
+}
