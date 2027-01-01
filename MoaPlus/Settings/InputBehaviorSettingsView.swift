@@ -29,7 +29,7 @@ struct InputBehaviorSettingsView: View {
             Section {
                 Toggle("겹받침 오타 자동 교정", isOn: $settings.doubleFinalTypoFixEnabled)
             } footer: {
-                Text("겹받침을 치다 손가락이 미끄러져 생기는 오타를 고칩니다(모갓 → 몫, 어밧 → 없, 바록 → 밝). 글자가 확정될 때 정해진 24가지만 바꿉니다. '하이록스'처럼 같은 글자가 든 낱말도 바뀔 수 있습니다.")
+                Text("겹받침을 치다 손가락이 미끄러져 생기는 오타를 고칩니다(모갓 → 몫, 어밧 → 없, 바록 → 밝). 글자가 확정될 때 정해진 33가지만 바꿉니다. '하이록스'처럼 같은 글자가 든 낱말도 바뀔 수 있습니다.")
             }
 
             Section {
