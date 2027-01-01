@@ -143,6 +143,15 @@ final class DoubleFinalTypoTests: XCTestCase {
         }
     }
 
+    func test_addedPairs() {
+        let added = ["끄낳": "끊", "자낳": "잖", "고럼": "곪", "구럼": "굶", "아럼": "앎",
+                     "오럼": "옮", "떠럽": "떫", "야럽": "얇", "후릍": "훑"]
+        XCTAssertEqual(HangulConstants.doubleFinalTypos.count, 33)
+        for (wrong, right) in added {
+            XCTAssertEqual(typed(wrong) { vm.inputSpace() }, right + " ", wrong)
+        }
+    }
+
     func test_otherEndings() {
         XCTAssertEqual(typed("모갓") { vm.inputReturn() }, "몫\n")
         XCTAssertEqual(typed("모갓") { vm.inputSymbol(".") }, "몫.")
